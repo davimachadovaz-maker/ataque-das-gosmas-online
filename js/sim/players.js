@@ -1,0 +1,24 @@
+import {CLASSES} from '../data/classes.js';
+import {clamp} from '../core/math.js';
+import {mods} from './powers/general.js';
+import {useSpecial} from './powers/index.js';
+export function makePlayer(def,i,size){
+  const C=CLASSES[def.cls]||CLASSES.mago,a=i*1.571;
+  const x=size/2+(i?Math.cos(a)*60:0),y=size/2+(i?Math.sin(a)*60:0);
+  return {id:def.id,name:def.name||C.n,cls:def.cls in CLASSES?def.cls:'mago',look:def.look||null,x,y,px:x,py:y,hp:C.hp,max:C.hp,inv:0,face:1,moving:false,walk:0,down:false,connected:true,
+    powers:{[C.auto]:1},cd:{},specialCd:0,shield:0,orbA:0};
+}
+export function updatePlayers(w,inputs,dt){
+  const S=w.map.size;
+  for(const p of w.players){
+    if(!p.connected)continue;
+    p.inv=Math.max(0,p.inv-dt);p.specialCd=Math.max(0,p.specialCd-dt);
+    if(p.down){p.moving=false;continue}
+    const inp=inputs[p.id]||{mx:0,my:0};
+    let mx=+inp.mx||0,my=+inp.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
+    const sp=CLASSES[p.cls].spd*mods(p).spd;
+    p.x=clamp(p.x+mx*sp*dt,40,S-40);p.y=clamp(p.y+my*sp*dt,40,S-40);
+    p.moving=Math.abs(mx)+Math.abs(my)>.1;if(p.moving)p.walk+=dt*11;if(Math.abs(mx)>.05)p.face=mx>0?1:-1;
+    if(inp.special)useSpecial(w,p);
+  }
+}
