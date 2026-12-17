@@ -1,5 +1,7 @@
 // Retrato binário do mundo para um convidado: só o que está perto dele + efeitos.
 import {ENEMIES} from '../data/enemies.js';
+import {CLASSES} from '../data/classes.js';
+import {mods} from '../sim/powers/general.js';
 const TYPES=Object.keys(ENEMIES);
 export const COLORS=['#ff7a3d','#ff9f1c','#9fe8ff','#4ee08a','#ffb347','#8ff5dc','#c9a6ff','#c39bff','#ff4d5e'];
 export const SOUNDS=['shoot','hit','pop','gem','hurt','lvl','zap','boss','over','boom','spit','fuse','heal','charge','gold','meteor','freeze','shield','chain','win'];
@@ -26,7 +28,7 @@ export function encodeSnapshot(w,pid,events,view={rx:900,ry:620}){
   const b=new W();b.u8(1);b.f32(w.t);b.u8(Math.max(0,MODES.indexOf(w.mode)));b.u16(w.lvl);b.f32(w.xp);b.u16(w.next);b.u32(w.kills);b.u8(U8(w.bossKills||0));
   b.u8(w.players.length);
   for(const p of w.players){b.p(p.x,p.y);b.u16(U16(p.hp));b.u16(U16(p.max));
-    b.u8((p.down?1:0)|(p.moving?2:0)|(p.face>0?4:0)|(p.shield?8:0)|(p.inv>0?16:0)|(p.connected?32:0));b.u8(U8(p.specialCd*10));b.u16(U16(((p.orbA||0)%6.2832)*1000));b.u8(U8((p.revive||0)*80))}
+    b.u8((p.down?1:0)|(p.moving?2:0)|(p.face>0?4:0)|(p.shield?8:0)|(p.inv>0?16:0)|(p.connected?32:0));b.u8(U8(p.specialCd*10));b.u16(U16(((p.orbA||0)%6.2832)*1000));b.u8(U8((p.revive||0)*80));b.u8(p.powers.aura||0);b.u8(p.powers.estrelas||0);b.u16(U16((CLASSES[p.cls]||CLASSES.mago).spd*mods(p).spd))}
   const ens=w.enemies.filter(e=>!e.dead&&(ENEMIES[e.type].boss||ENEMIES[e.type].mini||near(e.x,e.y,e.r)));
   b.u16(ens.length);
   for(const e of ens){const T=ENEMIES[e.type];b.u16(e.id&65535);b.u8(TYPES.indexOf(e.type));b.p(e.x,e.y);b.u8(U8(Math.max(0,e.hp)/e.max*255));
@@ -57,8 +59,8 @@ export function decodeSnapshot(buf,ids=[]){
     if(!(buf instanceof ArrayBuffer)){if(buf&&buf.buffer instanceof ArrayBuffer)buf=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);else return null}
     const r=new R(buf);if(r.u8()!==1)return null;
     const s={t:r.f32(),mode:MODES[r.u8()]||'play',lvl:r.u16(),xp:r.f32(),next:r.u16(),kills:r.u32(),bossKills:r.u8(),players:[],enemies:[],shots:[],ebullets:[],gems:[],items:[],events:[]};
-    const np=r.u8();for(let i=0;i<np;i++){const [x,y]=r.p(),hp=r.u16(),max=r.u16(),f=r.u8(),sc=r.u8()/10,orbA=r.u16()/1000,rv=r.u8()/80;
-      s.players.push({idx:i,id:ids[i],x,y,hp,max,down:!!(f&1),moving:!!(f&2),face:f&4?1:-1,shield:f&8?1:0,inv:f&16?.1:0,connected:!!(f&32),specialCd:sc,orbA,revive:rv})}
+    const np=r.u8();for(let i=0;i<np;i++){const [x,y]=r.p(),hp=r.u16(),max=r.u16(),f=r.u8(),sc=r.u8()/10,orbA=r.u16()/1000,rv=r.u8()/80,aura=r.u8(),estrelas=r.u8(),spd=r.u16();
+      s.players.push({idx:i,id:ids[i],x,y,hp,max,down:!!(f&1),moving:!!(f&2),face:f&4?1:-1,shield:f&8?1:0,inv:f&16?.1:0,connected:!!(f&32),specialCd:sc,orbA,revive:rv,aura,estrelas,spd})}
     const ne=r.u16();for(let i=0;i<ne;i++){const id=r.u16(),type=TYPES[r.u8()],[x,y]=r.p(),hp=r.u8()/255,f=r.u8();if(!type)return null;const T=ENEMIES[type];
       const e={id,type,x,y,hp,max:1,r:T.r,flash:f&1?.1:0,frozen:f&2?.5:0,elite:!!(f&4),fuse:0,st:0,dx:0,dy:0,hide:f&32?1:0,ch:0,phase:1};
       if(f&4)e.r=r.u8();if(f&8)e.fuse=r.u8()/100;if(f&16){e.st=1;e.dx=r.i8()/100;e.dy=r.i8()/100}if(f&64)e.ch=r.u8()/100;if(f&128)e.phase=r.u8();s.enemies.push(e)}

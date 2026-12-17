@@ -2,7 +2,7 @@ import {mapById} from '../data/maps.js';
 import {Grid} from '../core/grid.js';
 import {removeDead} from '../core/pool.js';
 import {d2} from '../core/math.js';
-import {makePlayer,updatePlayers} from './players.js';
+import {makePlayer,updatePlayers,updateRevive} from './players.js';
 import {spawning} from './spawn.js';
 import {updateEnemies} from './enemies.js';
 import {updatePowers} from './powers/index.js';
@@ -52,7 +52,7 @@ export function step(w,inputs,dt){
   for(const p of w.players){p.px=p.x;p.py=p.y}
   for(const e of w.enemies){e.px=e.x;e.py=e.y}
   for(const b of w.ebullets){b.px=b.x;b.py=b.y}
-  updatePlayers(w,inputs,dt);
+  updatePlayers(w,inputs,dt);updateRevive(w,dt);
   if(!w.noSpawn)spawning(w,dt);
   const G=w.grid;G.clear();for(const e of w.enemies)if(!e.dead)G.insert(e);
   for(const p of w.players)if(!p.down&&p.connected)updatePowers(w,p,dt);

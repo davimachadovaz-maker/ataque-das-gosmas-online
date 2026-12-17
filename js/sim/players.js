@@ -22,3 +22,13 @@ export function updatePlayers(w,inputs,dt){
     if(inp.special)useSpecial(w,p);
   }
 }
+// Reviver: um colega de pé fica perto do caído por 3 s; ele volta com metade da vida.
+export const REVIVE_R=60,REVIVE_T=3;
+export function updateRevive(w,dt){
+  for(const p of w.players){
+    if(!p.down||!p.connected){p.revive=0;continue}
+    let helper=false;for(const q of w.players){if(q===p||q.down||!q.connected)continue;const dx=q.x-p.x,dy=q.y-p.y;if(dx*dx+dy*dy<=REVIVE_R*REVIVE_R){helper=true;break}}
+    p.revive=helper?(p.revive||0)+dt:Math.max(0,(p.revive||0)-dt*2);
+    if(p.revive>=REVIVE_T){p.down=false;p.hp=p.max/2;p.inv=1.5;p.revive=0;w.events.push({k:'heal',x:p.x,y:p.y,n:Math.round(p.max/2),id:p.id},{k:'revived',id:p.id,name:p.name},{k:'sfx',s:'heal'})}
+  }
+}

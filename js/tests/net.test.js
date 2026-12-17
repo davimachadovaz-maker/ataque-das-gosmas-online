@@ -29,3 +29,20 @@ test('protocol: ida e volta', () => {
 })
 test('protocol: monstro longe não vai', () => { const {w,far} = sample(); const s = decodeSnapshot(encodeSnapshot(w,'p1',[])); ok(!s.enemies.some(e=>Math.abs(e.x-far.x)<1)) })
 test('protocol: pacote quebrado', () => { eq(decodeSnapshot(new ArrayBuffer(0)), null); const b = encodeSnapshot(sample().w,'p1',[]); eq(decodeSnapshot(b.slice(0, 20)), null); eq(decodeSnapshot('lixo'), null) })
+import {step} from '../sim/world.js';
+import {createMirror,applySnapshot,predict,reconcile} from '../net/mirror.js';
+function downed(dist){ const w = mk(2); const [a,b] = w.players; a.down = true; a.hp = 0; a.x = 1000; a.y = 1000; b.x = 1000 + dist; b.y = 1000; for (let i=0;i<93;i++) step(w,{},1/30); return a }
+test('reviver: colega perto revive em 3 s com metade da vida', () => { const a = downed(40); ok(!a.down, 'levantou'); eq(a.hp, a.max/2) })
+test('reviver: colega longe não revive', () => { ok(downed(200).down) })
+test('protocol: leva nível da aura, das estrelas e a velocidade', () => { const {w,p} = sample(); p.powers.aura = 2; p.powers.estrelas = 3; const s = decodeSnapshot(encodeSnapshot(w,'p1',[])); eq(s.players[0].aura, 2); eq(s.players[0].estrelas, 3); ok(s.players[0].spd > 100) })
+const map = {size:4800}, defs = [{id:'p1',name:'A',cls:'mago'},{id:'p2',name:'B',cls:'mago'}];
+const snapWith = (enemies, t=1) => ({t, mode:'play', lvl:1, xp:0, next:5, kills:0, bossKills:0, players:[{idx:0,x:100,y:100,hp:90,max:90,connected:true,aura:0,estrelas:0,spd:210},{idx:1,x:300,y:100,hp:90,max:90,connected:true,aura:0,estrelas:0,spd:210}], enemies, shots:[], ebullets:[], gems:[], items:[], events:[]});
+test('espelho: cria, move e remove monstros', () => {
+  const m = createMirror(map, defs);
+  applySnapshot(m, snapWith([{id:7,type:'gosma',x:10,y:10,hp:1,max:1,r:16}]), 'p1'); eq(m.enemies.length, 1); eq(m.enemies[0].px, 10);
+  applySnapshot(m, snapWith([{id:7,type:'gosma',x:20,y:10,hp:.5,max:1,r:16}], 1.05), 'p1'); eq(m.enemies[0].px, 10); eq(m.enemies[0].x, 20); eq(m.enemies[0].hp, .5);
+  applySnapshot(m, snapWith([], 1.1), 'p1'); eq(m.enemies.length, 0);
+  eq(m.players[1].name, 'B'); eq(m.players[1].x, 300);
+})
+test('espelho: previsão anda o próprio jogador', () => { const m = createMirror(map, defs); applySnapshot(m, snapWith([]), 'p1'); predict(m, 'p1', {mx:1,my:0}, 0.5); near(m.players[0].x, 205, .01) })
+test('espelho: erro grande pula para a posição certa', () => { const m = createMirror(map, defs); applySnapshot(m, snapWith([]), 'p1'); m.players[0].x = 900; reconcile(m, 'p1', 100, 100); eq(m.players[0].x, 100) })
