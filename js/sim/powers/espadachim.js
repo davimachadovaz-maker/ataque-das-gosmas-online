@@ -19,7 +19,7 @@ export function onda(w,p,dt,M,L){
 }
 export function grito(w,p,dt,M,L){
   if(!cool(p,'grito',dt))return;const s=gritoS(L,M.cd);p.cd.grito=s.cd;
-  for(const q of w.players){if(q.down||!q.connected)continue;const dx=q.x-p.x,dy=q.y-p.y;if(dx*dx+dy*dy>s.r*s.r)continue;q.buff=Math.max(q.buff||0,s.dur);q.buffM=Math.max(q.buff>0&&q.buffM||1,s.mult)}
+  for(const q of w.players){if(q.down||!q.connected)continue;const dx=q.x-p.x,dy=q.y-p.y;if(dx*dx+dy*dy>s.r*s.r)continue;const had=q.buff>0;q.buff=Math.max(q.buff||0,s.dur);q.buffM=Math.max(had&&q.buffM||1,s.mult)}
   w.events.push({k:'ring',x:p.x,y:p.y-20,r:s.r,col:'#ff4d5e'},{k:'sfx',s:'boss'});
 }
 export function pele(w,p,dt,M,L){const s=peleS(L);p.hp=Math.min(p.max,p.hp+s.regen*dt)}
