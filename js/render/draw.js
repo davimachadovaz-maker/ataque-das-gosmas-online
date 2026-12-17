@@ -62,7 +62,7 @@ function drawPlayer(c,p,sp,time,k,ox,oy){
   if(!sp)return;const bob=p.moving&&!reduce?Math.abs(Math.sin(p.walk))*3:Math.sin(time*3);
   c.setTransform(k,0,0,k,ox,oy);
   if(p.shield){c.fillStyle='rgba(120,220,255,.18)';c.strokeStyle='rgba(120,220,255,.85)';c.lineWidth=3;circ(c,p._x,p._y-40,46);c.fill();c.stroke()}
-  if(p.down){c.globalAlpha=.55;c.strokeStyle='#ff4d5e';c.lineWidth=3;c.setLineDash([8,8]);circ(c,p._x,p._y-20,60);c.stroke();c.setLineDash([])}
+  if(p.down){c.globalAlpha=.55;c.strokeStyle='#ff4d5e';c.lineWidth=3;c.setLineDash([8,8]);circ(c,p._x,p._y-20,60);c.stroke();c.setLineDash([]);if(p.revive>0){c.globalAlpha=1;c.strokeStyle='#4ee08a';c.lineWidth=6;c.beginPath();c.arc(p._x,p._y-20,60,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p.revive/3));c.stroke()}}
   else if(p.inv>0&&Math.floor(p.inv*16)%2===0)c.globalAlpha=.45;
   c.setTransform(k*p.face,0,0,k,p._x*k+ox,(p._y-bob)*k+oy);
   c.drawImage(sp.img,-sp.ax,-sp.ay,sp.w,sp.h);

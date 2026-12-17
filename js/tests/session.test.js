@@ -37,3 +37,13 @@ test('sessão: escolha de poder do convidado vale', () => {
   eq(w.mode, 'level'); const ev = guests[0].events.find(e=>e.k==='level'); ok(ev && ev.choices.length >= 1, 'recebeu as opções');
   guests[0].c.pick(0); eq(w.picked.p2, true);
 })
+test('sessão: voltar para a sala deixa entrar de novo e avisa os convidados', () => {
+  const {host,guests} = room(1); host.start('campina'); guests[0].lobby = null; host.backToLobby();
+  eq(host.world, null); ok(guests[0].lobby && guests[0].lobby.length === 2, 'convidado viu o saguão');
+  const [a,b] = memoryPair(); host.addConn(a); let l = null; createClient({save:save('Novo'), transport:b, onLobby:x=>l=x}); eq(l.length, 3);
+})
+test('sessão: aviso de nível leva os níveis atuais dos poderes', () => {
+  const {host,guests} = room(1); const w = host.start('campina'); w.noSpawn = true; const p = w.players[0];
+  w.gems.push({x:p.x, y:p.y-14, v:9, a:0}); ticks(host, 1);
+  const ev = guests[0].events.find(e=>e.k==='level'); eq(ev.lv.length, ev.choices.length); eq(typeof ev.t, 'number');
+})

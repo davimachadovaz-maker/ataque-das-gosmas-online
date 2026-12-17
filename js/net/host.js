@@ -18,7 +18,7 @@ export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
     if(!evs.length)return;
     for(const c of conns){if(!c.id||!c.started)continue;
       const rare=[];for(const e of evs){if(!RARE.has(e.k)){if(c.buf.length<600)c.buf.push(e);continue}
-        if(e.k==='level')rare.push({k:'level',lvl:world.lvl,pending:world.pending,timer:world.levelTimer,choices:world.choices[c.id]||[]});else rare.push(e)}
+        if(e.k==='level'){const ch=world.choices[c.id]||[],pl=world.players.find(q=>q.id===c.id);rare.push({k:'level',lvl:world.lvl,pending:world.pending,timer:world.levelTimer,t:world.t,choices:ch,lv:ch.map(k=>(pl&&pl.powers[k])||0)})}else rare.push(e)}
       if(rare.length)c.t.send('r',{t:'ev',list:rare})}
     onEvent(evs);
   }
@@ -34,6 +34,7 @@ export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
       if(choosePower(world,c.id,i))route(world.events.slice(n))}
   }
   function onU(c,d){
+    if(ArrayBuffer.isView(d))d=d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength);
     if(!(d instanceof ArrayBuffer)||d.byteLength<4||!c.id)return;
     const v=new Int8Array(d,0,4);if(v[0]!==2)return;
     c.input.mx=Math.max(-1,Math.min(1,v[1]/100));c.input.my=Math.max(-1,Math.min(1,v[2]/100));if(v[3]&1)c.special=true;
@@ -65,6 +66,7 @@ export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
       snapAcc+=dt;if(snapAcc>=SNAP_DT){snapAcc=0;for(const c of conns)if(c.id&&c.started){c.t.send('u',encodeSnapshot(world,c.id,c.buf));c.buf.length=0}}
     },
     pick(i){if(!world)return false;const n=world.events.length;const ok=choosePower(world,self.id,i);if(ok)route(world.events.slice(n));return ok},
+    backToLobby(){world=null;paused=false;for(const c of conns){c.started=false;c.buf.length=0;c.input.mx=c.input.my=0}pushLobby()},
     setPause(b){paused=!!b;sendAll({t:'pause',on:paused})},
     count(){return 1+conns.filter(c=>c.id).length},
     close(){sendAll({t:'bye'});for(const c of [...conns])c.t.close();conns.length=0},
