@@ -19,7 +19,7 @@ export function kill(w,e){
   if(T.boss){w.bossKills++;w.bossDown=true;gem(w,e.x,e.y,e.xp);for(let i=0;i<12;i++)gem(w,e.x+rand(-70,70),e.y+rand(-70,70),3)}
   else if(T.mini){w.bossKills++;gem(w,e.x,e.y,e.xp);for(let i=0;i<10;i++)gem(w,e.x+rand(-60,60),e.y+rand(-60,60),3);w.items.push({x:e.x+40,y:e.y,k:'heart',dead:false})}
   else if(K==='gold'){for(let i=0;i<14;i++)gem(w,e.x+rand(-50,50),e.y+rand(-50,50),3);w.items.push({x:e.x,y:e.y,k:Math.random()<.5?'heart':'magnet',dead:false});w.events.push({k:'toast',t:'Tesouro!',sub:'A Gosma Dourada soltou um monte de cristais.'})}
-  else{gem(w,e.x,e.y,e.xp);const r=Math.random(),f=1+.25*luck;if(r<.012*f)w.items.push({x:e.x,y:e.y,k:'heart',dead:false});else if(r<.017*f)w.items.push({x:e.x,y:e.y,k:'magnet',dead:false})}
+  else{gem(w,e.x,e.y,e.xp);const r=w.items.length>=30?1:Math.random(),f=1+.25*luck;if(r<.012*f)w.items.push({x:e.x,y:e.y,k:'heart',dead:false});else if(r<.017*f)w.items.push({x:e.x,y:e.y,k:'magnet',dead:false})}
 }
 export function hurtPlayer(w,p,dmg){
   if(p.down||p.inv>0||dmg<=0)return;

@@ -71,7 +71,7 @@ function gameOver(won){
 
 function handle(evs){
   for(const e of evs){switch(e.k){
-    case 'level':if(!world.demo)openLevelUI();break;
+    case 'level':if(stress&&!world.demo){while(world.mode==='level')choosePower(world,me,0);break}if(!world.demo)openLevelUI();break;
     case 'intro':{const T=ENEMIES[e.type];if(!world.demo&&INTRO[e.type]&&!T.boss&&!T.mini)toast(...INTRO[e.type]);break}
     case 'boss':if(!world.demo){toast(...(INTRO[e.type]||[ENEMIES[e.type].n]));sfx('boss')}break;
     case 'phase':if(!world.demo){toast('O Rei Gosma ficou furioso!','Cuidado com o pulo: saia do círculo vermelho.');sfx('boss')}break;

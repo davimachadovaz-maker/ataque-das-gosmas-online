@@ -17,3 +17,4 @@ test('fim: matar o rei vence', () => { const w = mk(); const r = spawnEnemy(w,'r
 test('chefe: rei muda de fase abaixo de 50%', () => { const w = mk(); const r = spawnEnemy(w,'rei',w.players[0].x+400,w.players[0].y); r.hp = r.max*0.49; step(w,idle(w),S); eq(r.phase, 2) })
 test('chefe: gosmona gigante solta 4 gosmonas', () => { const w = mk(); const e = spawnEnemy(w,'gosmonaGigante',100,100); kill(w,e); eq(w.enemies.filter(q=>q.type==='grande').length, 4) })
 test('mundo: nível pausa a simulação', () => { const w = mk(); w.mode='level'; w.levelTimer=12; w.picked={p1:false}; w.choices={p1:['botas']}; const e = spawnEnemy(w,'gosma',w.players[0].x+300,w.players[0].y); const x=e.x; step(w,idle(w),S); eq(e.x, x) })
+test('coleta: itens no chão têm limite de 30', () => { const w = mk(); for (let i=0;i<5000;i++){ const e = spawnEnemy(w,'gosma',100,100); kill(w,e); w.enemies.length = 0 } ok(w.items.length <= 30, 'itens: '+w.items.length) })
