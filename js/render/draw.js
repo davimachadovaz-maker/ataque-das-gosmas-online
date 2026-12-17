@@ -13,14 +13,16 @@ export function drawWorld(c,world,view,alpha,bank,ground,fx,players,meId){
   const inV=(x,y,m=0)=>x>v.x0-m&&x<v.x1+m&&y>v.y0-m&&y<v.y1+m;
   c.setTransform(k,0,0,k,ox,oy);
   ground.draw(c,v);
-  fx.drawUnder(c,inV);
+  fx.drawUnder(c,inV,time);
   // avisos que vêm do estado dos monstros
   for(const e of world.enemies){const T=ENEMIES[e.type];
     if(T.k==='bomb'&&e.fuse>0&&inV(e.x,e.y,110)){const a=reduce?.35:.3+.2*Math.sin(time*30);c.fillStyle=`rgba(255,77,94,${a.toFixed(3)})`;circ(c,e.x,e.y,105);c.fill();c.strokeStyle='rgba(255,77,94,.9)';c.lineWidth=3;c.setLineDash([12,8]);c.stroke();c.setLineDash([])}
-    else if(T.k==='charge'&&e.st===1&&inV(e.x,e.y,420)){const L=(T.dash||560)*(T.mini?.75:.55),x2=e.x+e.dx*L,y2=e.y+e.dy*L;c.lineCap='round';c.strokeStyle='rgba(255,77,94,.25)';c.lineWidth=e.r*1.8;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(x2,y2);c.stroke();c.strokeStyle='rgba(255,77,94,.9)';c.lineWidth=3;c.setLineDash([14,10]);c.stroke();c.setLineDash([])}}
+    else if((T.k==='charge'||T.k==='phased')&&e.st===1&&inV(e.x,e.y,520)){const L=(T.dash||560)*(T.mini?.75:.55),x2=e.x+e.dx*L,y2=e.y+e.dy*L;c.lineCap='round';c.strokeStyle='rgba(255,77,94,.25)';c.lineWidth=e.r*1.8;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(x2,y2);c.stroke();c.strokeStyle='rgba(255,77,94,.9)';c.lineWidth=3;c.setLineDash([14,10]);c.stroke();c.setLineDash([])}}
   for(const p of world.players){if(p.down||!p.powers.aura)continue;const s=auraS(p.powers.aura),x=lerp(p.px,p.x,alpha),ay=lerp(p.py,p.y,alpha)-18;if(!inV(x,ay,s.r))continue;
     const g=c.createRadialGradient(x,ay,s.r*.3,x,ay,s.r);g.addColorStop(0,'rgba(255,150,60,0)');g.addColorStop(1,'rgba(255,110,40,.3)');c.fillStyle=g;circ(c,x,ay,s.r);c.fill();
     c.setLineDash([10,10]);c.lineDashOffset=reduce?0:-time*30;c.strokeStyle='rgba(255,110,40,.7)';c.lineWidth=3;c.stroke();c.setLineDash([])}
+  for(const p of world.players){if(p.down||!(p.chill>0)||!p.connected)continue;const x=lerp(p.px,p.x,alpha),y=lerp(p.py,p.y,alpha);if(!inV(x,y,60))continue;
+    c.fillStyle='rgba(160,230,255,.45)';c.beginPath();c.ellipse(x,y,30,10,0,0,7);c.fill();c.strokeStyle='rgba(90,170,230,.9)';c.lineWidth=2;c.stroke()}
   for(const p of world.players){if(p.down||!p.buff||!p.connected)continue;const x=lerp(p.px,p.x,alpha),y=lerp(p.py,p.y,alpha);if(!inV(x,y,60))continue;
     c.fillStyle=`rgba(255,77,94,${(reduce?.3:.25+.12*Math.sin(time*8)).toFixed(3)})`;c.beginPath();c.ellipse(x,y,34,11,0,0,7);c.fill();c.strokeStyle='rgba(255,77,94,.8)';c.lineWidth=2.5;c.stroke()}
   for(const g of world.gems){if(!inV(g.x,g.y))continue;const s=bank.gem[g.v>=10?2:g.v>=3?1:0],y=g.y+(reduce?0:Math.sin(time*4+g.x)*2);c.drawImage(s.img,g.x-s.ax,y-s.ay,s.w,s.h)}
@@ -63,12 +65,16 @@ function drawEnemy(c,e,bank,time,k,ox,oy){
   if(K==='bomb'&&e.fuse>0){const g=1+(.85-e.fuse)/.85*.3;sx*=g;sy*=g}
   if(K==='spit'&&e.ch>0){const g=1-e.ch/.45;sx*=1+g*.22;sy*=1-g*.1}
   if(K==='charge'&&e.st===1&&!reduce)jx=Math.random()*5-2.5;
+  if(e.hide){const L=T.look;
+    if(L==='worm'){c.setTransform(k,0,0,k,ox,oy);c.fillStyle='#a8743e';c.beginPath();c.ellipse(e._x,e._y-4,e.r*1.1,e.r*.45,0,Math.PI,0);c.fill();c.fillStyle='#c98a4b';for(let i=-1;i<=1;i++){c.beginPath();c.arc(e._x+i*e.r*.6,e._y-6-(reduce?0:Math.abs(Math.sin(time*8+i+e.ph))*4),e.r*.22,0,7);c.fill()}return}
+    if(L==='mummy')sy*=.45;else c.globalAlpha=.22}
+  if(T.k==='slam'&&e.st===1&&!reduce)jx=Math.random()*4-2;
   const X=(e._x+jx)*k+ox,Y=e._y*k+oy;
   if(e.elite){c.setTransform(k,0,0,k,ox,oy);c.strokeStyle='#ffd23f';c.lineWidth=4;c.beginPath();c.ellipse(e._x,e._y,e.r*1.15,e.r*.38,0,0,7);c.stroke()}
   if(e.frozen>0){c.setTransform(k,0,0,k,ox,oy);c.fillStyle='rgba(160,230,255,.55)';c.beginPath();c.ellipse(e._x,e._y-e.r*.6,e.r*1.25,e.r*1.1,0,0,7);c.fill()}
   c.setTransform(k*sx,0,0,k*sy,X,Y);
   const blink=K==='bomb'&&e.fuse>0&&Math.floor(e.fuse*14)%2===0;
-  c.drawImage(e.flash>0||blink?sp.flash:sp.img,-sp.ax,-sp.ay,sp.w,sp.h);
+  c.drawImage(e.flash>0||blink?sp.flash:sp.img,-sp.ax,-sp.ay,sp.w,sp.h);c.globalAlpha=1;
   if(T.bar&&e.hp<e.max&&!T.boss){c.setTransform(k,0,0,k,ox,oy);const bw=Math.max(32,e.r*1.6),by=e._y-e.r*2.1-6;c.fillStyle=INK;c.fillRect(e._x-bw/2-1,by,bw+2,6);c.fillStyle='#ff4d5e';c.fillRect(e._x-bw/2,by+1,bw*Math.max(0,e.hp/e.max),4)}
 }
 function drawPet(c,q,bank,time,k,ox,oy){

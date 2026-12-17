@@ -1,5 +1,5 @@
 import {test,eq,ok} from './t.js';
-import {buildSprites,buildPlayerSprite} from '../render/sprites.js';
+import {buildSprites,buildPlayerSprite,enemySpriteFor} from '../render/sprites.js';
 import {createFx} from '../render/fx.js';
 import {createGround} from '../render/ground.js';
 import {ENEMIES} from '../data/enemies.js';
@@ -24,4 +24,16 @@ test('render: desenha bichos, tiros e efeitos novos sem erro', () => {
   const f = createFx(); f.consume([{k:'slash',x:p.x,y:p.y,a:1,r:100},{k:'whip',x:p.x,y:p.y,a:-1,len:200},{k:'smoke',x:p.x,y:p.y,r:120,t:3}], w); f.update(.05);
   const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300; const b = buildSprites(); const spr = {p1:buildPlayerSprite('domador'), p2:buildPlayerSprite('espadachim')};
   drawWorld(cv.getContext('2d'), w, {x:p.x,y:p.y,z:1,W:400,H:300,dpr:1,time:1}, .5, b, createGround(MAPS[0],1), f, spr, 'p1'); ok(true)
+})
+test('render: chão de cada mapa tem decoração própria', () => { for (const m of MAPS.slice(1)) { const a = createGround(m, .25).chunk(4,4).toDataURL(), c = createGround({...m, ground:{...m.ground, deco:'campina'}}, .25).chunk(4,4).toDataURL(); ok(a !== c, m.id) } })
+test('render: cada visual de monstro novo tem enfeite próprio', () => { const looks = {}; for (const [t,T] of Object.entries(ENEMIES)) if (T.look && !looks[T.look]) looks[T.look] = t; eq(Object.keys(looks).length, 12); for (const t of Object.values(looks)) { const T = ENEMIES[t]; ok(enemySpriteFor(T).img.toDataURL() !== enemySpriteFor({...T, look:undefined}).img.toDataURL(), t) } })
+test('render: chefões novos têm coroa', () => { const b = buildSprites(); for (const t of ['rainha','farao','dragao','reiVulcao']) { const T = ENEMIES[t]; ok(T.crown, t); ok(b.enemy[t].img.width > 0, t) } })
+test('render: desenha poças, escondidos e mergulho sem erro', () => {
+  const w = createWorld({mapId:'vulcao', players:[{id:'p1',cls:'mago',name:'a'}]}); const p = w.players[0]; p.chill = 1;
+  const add = (type,o) => { const T = ENEMIES[type]; w.enemies.push({id:w.nextId++,type,x:p.x+60,y:p.y,px:p.x,py:p.y,r:T.r,hp:10,max:10,flash:0,frozen:0,elite:false,fuse:0,st:0,dx:1,dy:0,hide:0,ch:0,phase:1,ph:0,...o}) };
+  add('fantasma',{hide:1}); add('verme',{hide:1}); add('mumia',{hide:1}); add('golem',{st:1}); add('rainha',{st:1}); add('dragao',{phase:3});
+  const f = createFx(); f.consume([{k:'puddle',x:p.x,y:p.y,r:60,t:3,c:0},{k:'puddle',x:p.x+50,y:p.y,r:60,t:3,c:1},{k:'boom',x:p.x,y:p.y,r:100,col:'#9fe8ff',ice:1}], w); f.update(.05);
+  ok(f.counts().puddles === 2);
+  const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+  drawWorld(cv.getContext('2d'), w, {x:p.x,y:p.y,z:1,W:400,H:300,dpr:1,time:1}, .5, buildSprites(), createGround(MAPS[4],1), f, {p1:buildPlayerSprite('mago')}, 'p1'); ok(true)
 })

@@ -15,9 +15,9 @@ export const ENEMIES={
   // Floresta Sombria
   morcego:{r:11,hp:13,spd:135,dmg:5,xp:1,col:'#6a55a8',k:'bat',look:'bat',n:'Morcego'},
   fantasma:{r:16,hp:24,spd:72,dmg:7,xp:2,col:'#e8ecff',k:'ghost',look:'ghost',n:'Fantasminha'},
-  cogumelo:{r:18,hp:34,spd:48,dmg:6,xp:2,col:'#d23a62',k:'shroom',look:'shroom',bar:1,n:'Cogumelo Venenoso'},
+  cogumelo:{r:18,hp:34,spd:48,dmg:6,xp:2,col:'#f0dcc0',cap:'#d23a62',k:'shroom',look:'shroom',bar:1,n:'Cogumelo Venenoso'},
   morcegao:{r:34,hp:650,spd:115,dmg:14,xp:15,col:'#6a55a8',k:'bat',look:'bat',summon:['morcego',3,6],mini:1,heavy:1,bar:1,n:'Morcegão'},
-  cogumeloGigante:{r:46,hp:900,spd:40,dmg:16,xp:15,col:'#d23a62',k:'shroom',gasR:160,look:'shroom',mini:1,heavy:1,bar:1,n:'Cogumelo Gigante'},
+  cogumeloGigante:{r:46,hp:900,spd:40,dmg:16,xp:15,col:'#f0dcc0',cap:'#d23a62',k:'shroom',gasR:160,look:'shroom',mini:1,heavy:1,bar:1,n:'Cogumelo Gigante'},
   // Deserto das Dunas
   escorpiao:{r:17,hp:40,spd:80,dmg:9,xp:2,col:'#d49a3a',k:'charge',dash:480,heavy:1,look:'scorp',n:'Escorpião'},
   mumia:{r:19,hp:44,spd:55,dmg:9,xp:3,col:'#e8dcb8',k:'mummy',look:'mummy',bar:1,n:'Múmia-Gosma'},
@@ -44,7 +44,7 @@ export const ENEMIES={
     {hp:1,spd:1,atk:[['cone',2.4,{n:7,spread:.9,spd:230,col:'#ffb347'}],['summon',8,{type:'mumia',n:3}]]},
     {hp:.66,spd:1.1,atk:[['slam',4,{r:150,t:1}],['ring',2.6,{n:14,spd:190,col:'#ffb347'}],['summon',8,{type:'escorpiao',n:3}]]},
     {hp:.33,spd:1.4,atk:[['spiral',.18,{n:3,spd:210,col:'#ffb347'}],['slam',3,{r:150,t:.9}],['summon',7,{type:'verme',n:2}]]}]},
-  dragao:{r:64,hp:5400,spd:56,dash:860,dmg:24,xp:40,col:'#7fc8f0',boss:1,heavy:1,k:'phased',look:'ice',crown:1,n:'Dragão de Gelo',phases:[
+  dragao:{r:64,hp:5400,spd:56,dash:860,dmg:24,xp:40,col:'#7fc8f0',boss:1,heavy:1,k:'phased',look:'ice',wings:'#4a8cc8',crown:1,n:'Dragão de Gelo',phases:[
     {hp:1,spd:1,atk:[['cone',1.8,{n:9,spread:.7,spd:250,col:'#9fe8ff',chill:1}],['summon',8,{type:'gelada',n:4}]]},
     {hp:.66,spd:1.15,atk:[['meteors',5,{n:5,r:110,t:1.1,chill:1}],['ring',2.4,{n:18,spd:200,col:'#9fe8ff'}],['summon',8,{type:'pinguim',n:4}]]},
     {hp:.33,spd:1.45,atk:[['dive',3,{dash:860}],['cone',1.4,{n:11,spread:.9,spd:270,col:'#9fe8ff',chill:1}],['meteors',5,{n:6,r:110,t:1,chill:1}],['summon',8,{type:'yeti',n:2}]]}]},
