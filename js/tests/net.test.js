@@ -70,3 +70,14 @@ test('espelho: copia bichos, meta e estado do jogador', () => {
   w.pets[0].x += 30; applySnapshot(m, decodeSnapshot(encodeSnapshot(w,'p1',[]),['p1','p2']), 'p1'); near(m.pets[0].px, p.x+40, .2); near(m.pets[0].x, p.x+70, .2);
 })
 test('espelho: classe inválida vira mago', () => { const m = createMirror(MAPS[0], [{id:'p1',cls:'__proto__'},{id:'p2',cls:'toString'}]); eq(m.players.map(p=>p.cls), ['mago','mago']) })
+test('protocol v3: monstros novos, escondidos, mergulho e poças', () => {
+  const {w,p} = sample(); const g = spawnEnemy(w,'fantasma',p.x+80,p.y); g.hide = 1; const q = spawnEnemy(w,'rainha',p.x-200,p.y); q.st = 1; q.dx = .6; q.dy = -.8; q.phase = 2;
+  const ev = [{k:'puddle',x:p.x,y:p.y,r:90,t:3.5,c:1},{k:'boom',x:p.x,y:p.y,r:100,col:'#9fe8ff',ice:1}];
+  const s = decodeSnapshot(encodeSnapshot(w,'p1',ev), ['p1','p2']); ok(s, 'decodificou');
+  const sg = s.enemies.find(e=>e.type==='fantasma'); ok(sg && sg.hide);
+  const sq = s.enemies.find(e=>e.type==='rainha'); eq([sq.st, sq.phase], [1, 2]); near(sq.dx, .6, .02); near(sq.dy, -.8, .02);
+  const pd = s.events.find(e=>e.k==='puddle'); eq([pd.r, pd.c], [90, 1]); near(pd.t, 3.5, .1);
+  eq(s.events.find(e=>e.k==='boom').col, '#9fe8ff');
+})
+test('protocol v3: retrato da versão 2 é recusado', () => { const {w} = sample(); const b = encodeSnapshot(w,'p1',[]); new Uint8Array(b)[0] = 2; eq(decodeSnapshot(b,['p1','p2']), null) })
+test('protocol v3: velocidade leva a lentidão do gelo', () => { const {w,p} = sample(); const v0 = decodeSnapshot(encodeSnapshot(w,'p1',[])).players[0].spd; p.chill = 1; ok(decodeSnapshot(encodeSnapshot(w,'p1',[])).players[0].spd < v0) })

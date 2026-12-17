@@ -3,17 +3,21 @@ import {createWorld,step} from '../sim/world.js';
 import {choosePower} from '../sim/levelup.js';
 import {cleanCls} from '../data/classes.js';
 import {encodeSnapshot} from './protocol.js';
+import {MAPS} from '../data/maps.js';
 export const MAX_PLAYERS=4,SNAP_DT=.05;
 const RARE=new Set(['level','intro','boss','phase','toast','won','lost','picked','revived','down','left']);
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 export function cleanName(n,fb='Amigo'){const s=typeof n==='string'?n.replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,12):'';return s||fb}
 export function cleanLook(l){if(!isObj(l))return null;const o={};let k=0;for(const [a,b] of Object.entries(l)){if(k>=8)break;if(typeof a==='string'&&a.length<=12&&typeof b==='string'&&/^#[0-9a-f]{6}$/i.test(b)){o[a]=b;k++}}return k?o:null}
-export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
-  const conns=[];let world=null,snapAcc=0,paused=false,nextN=2;
+export function createHost({me='p1',save,unlocked=()=>save.unlocked,onLobby=()=>{},onEvent=()=>{}}){
+  const conns=[];let world=null,snapAcc=0,paused=false,nextN=2,map='campina';
+  // só mapas que existem e que o anfitrião já liberou
+  const can=id=>typeof id==='string'&&MAPS.some(m=>m.id===id)&&(id==='campina'||(Array.isArray(unlocked())&&unlocked().includes(id)));
+  if(can(save.map))map=save.map;
   const self={id:me,name:cleanName(save.name,'Anfitrião'),cls:cleanCls(save.cls),look:cleanLook(save.look)};
   const lobby=()=>[{id:self.id,name:self.name,cls:self.cls,host:true},...conns.filter(c=>c.id).map(c=>({id:c.id,name:c.name,cls:c.cls}))];
   const sendAll=msg=>{for(const c of conns)if(c.id)c.t.send('r',msg)};
-  const pushLobby=()=>{const l=lobby();sendAll({t:'lobby',players:l});onLobby(l)};
+  const pushLobby=()=>{const l=lobby();sendAll({t:'lobby',players:l,map});onLobby(l,map)};
   function route(evs){
     if(!evs.length)return;
     for(const c of conns){if(!c.id||!c.started)continue;
@@ -53,7 +57,9 @@ export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
     lobby,
     get world(){return world},
     get paused(){return paused},
-    start(mapId){
+    get map(){return map},
+    setMap(id){if(world||!can(id))return false;map=id;pushLobby();return true},
+    start(mapId){mapId=mapId!=null&&can(mapId)?mapId:map;
       const defs=[{id:self.id,name:self.name,cls:self.cls,look:self.look},...conns.filter(c=>c.id).map(c=>({id:c.id,name:c.name,cls:c.cls,look:c.look}))];
       world=createWorld({mapId,players:defs});snapAcc=0;
       for(const c of conns)if(c.id){c.started=true;c.t.send('r',{t:'start',map:mapId,players:defs,you:c.id})}

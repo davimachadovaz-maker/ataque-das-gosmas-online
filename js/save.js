@@ -1,11 +1,12 @@
 import {MAPS} from './data/maps.js';
 const KEY='gosmasOnline:save';
-export const defaultSave=()=>({v:1,muted:false,cls:'mago',look:null,name:'Mago',maps:{},unlocked:['campina']});
+export const defaultSave=()=>({v:1,muted:false,cls:'mago',look:null,name:'Mago',maps:{},unlocked:['campina'],map:'campina'});
+const known=id=>MAPS.some(m=>m.id===id);
 function store(){try{return localStorage}catch(e){return null}}
 export function loadSave(storage=store()){
   const d=defaultSave();
   try{const raw=storage&&storage.getItem(KEY);if(!raw)return d;const s=JSON.parse(raw);if(!s||typeof s!=='object')return d;
-    const out={...d,...s};if(!Array.isArray(out.unlocked)||!out.unlocked.length)out.unlocked=['campina'];if(!out.maps||typeof out.maps!=='object')out.maps={};
+    const out={...d,...s};out.unlocked=['campina',...(Array.isArray(out.unlocked)?out.unlocked:[]).filter(id=>id!=='campina'&&known(id))].filter((id,i,a)=>a.indexOf(id)===i);out.map=out.unlocked.includes(out.map)?out.map:'campina';if(!out.maps||typeof out.maps!=='object')out.maps={};
     out.name=String(out.name||'Mago').slice(0,12);out.muted=!!out.muted;return out}
   catch(e){return d}
 }
