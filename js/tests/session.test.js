@@ -1,0 +1,39 @@
+import {test,eq,ok} from './t.js';
+import {createHost} from '../net/host.js';
+import {createClient} from '../net/client.js';
+import {memoryPair} from '../net/memory.js';
+import {spawnEnemy} from '../sim/spawn.js';
+const save = n => ({name:n, cls:'mago', look:null});
+function room(nGuests=1, names){
+  const host = createHost({me:'p1', save:save('Davi'), onLobby(){}, onEvent(){}});
+  const guests = [];
+  for (let i=0;i<nGuests;i++){
+    const [a,b] = memoryPair(); host.addConn(a);
+    const g = {lobby:null, start:null, events:[], closed:null, snaps:0};
+    g.c = createClient({save:save(names?names[i]:'Amigo'+i), transport:b, onLobby:l=>g.lobby=l, onStart:(m,you)=>g.start={m,you}, onSnap:()=>g.snaps++, onEvent:l=>g.events.push(...l), onClose:r=>g.closed=r});
+    g.t = b; g.hostSide = a; guests.push(g);
+  }
+  return {host, guests};
+}
+const ticks = (host, n, inp={mx:0,my:0}) => { for (let i=0;i<n;i++) host.tick(1/30, inp) };
+test('sessão: convidado entra e aparece no saguão', () => { const {host,guests} = room(1); eq(host.lobby().length, 2); eq(guests[0].lobby.length, 2); eq(guests[0].lobby[1].name, 'Amigo0') })
+test('sessão: o 5º jogador recebe sala cheia', () => { const {host,guests} = room(4); eq(host.lobby().length, 4); eq(guests[3].closed, 'full'); eq(guests[2].closed, null) })
+test('sessão: começar cria mundo com os 2 jogadores', () => { const {host,guests} = room(1); const w = host.start('campina'); eq(w.players.length, 2); eq(guests[0].start.you, 'p2'); eq(guests[0].start.m.players.length, 2) })
+test('sessão: entrada do convidado move o jogador dele', () => { const {host,guests} = room(1); const w = host.start('campina'); w.noSpawn = true; const x0 = w.players[1].x; guests[0].c.sendInput({mx:1,my:0}); ticks(host, 10); ok(w.players[1].x > x0 + 50, 'andou'); near0(w.players[0].x - 2400) })
+function near0(v){ ok(Math.abs(v) < 1, 'anfitrião parado') }
+test('sessão: espelho do convidado recebe o monstro do anfitrião', () => { const {host,guests} = room(1); const w = host.start('campina'); w.noSpawn = true; const p = w.players[1]; spawnEnemy(w,'gosma',p.x+200,p.y); ticks(host, 3); ok(guests[0].snaps > 0, 'chegou retrato'); ok(guests[0].start.m.enemies.length >= 1, 'tem monstro') })
+test('sessão: entrada inválida é ignorada', () => {
+  const {host,guests} = room(1, ['X'.repeat(50)]); eq(host.lobby()[1].name.length, 12);
+  const w = host.start('campina'); w.noSpawn = true; const s = guests[0].t;
+  for (const m of [null, 'lixo', 42, {t:'pick',i:'a'}, {t:'pick',i:9}, {t:'hello',name:{}}, {t:'???'}]) s.send('r', m);
+  s.send('u', new Int8Array([2,127,-128,0]).buffer); s.send('u', new ArrayBuffer(1)); s.send('u', 'texto');
+  ticks(host, 3); ok(w.players[1].x <= 2400 + 3*210/30 + 1 + 60, 'velocidade limitada'); eq(w.players.length, 2);
+})
+test('sessão: convidado sai e o jogador dele desconecta', () => { const {host,guests} = room(1); const w = host.start('campina'); guests[0].t.close(); eq(w.players[1].connected, false) })
+test('sessão: anfitrião fecha e o convidado é avisado', () => { const {host,guests} = room(1); host.start('campina'); host.close(); ok(guests[0].closed, 'avisado') })
+test('sessão: escolha de poder do convidado vale', () => {
+  const {host,guests} = room(1); const w = host.start('campina'); w.noSpawn = true; const p = w.players[0];
+  w.gems.push({x:p.x, y:p.y-14, v:9, a:0}); ticks(host, 1);
+  eq(w.mode, 'level'); const ev = guests[0].events.find(e=>e.k==='level'); ok(ev && ev.choices.length >= 1, 'recebeu as opções');
+  guests[0].c.pick(0); eq(w.picked.p2, true);
+})
