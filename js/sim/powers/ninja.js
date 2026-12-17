@@ -15,8 +15,8 @@ export function kunai(w,p,dt,M,L){
   w.events.push({k:'sfx',s:'shoot'});
 }
 export function fumaca(w,p,dt,M,L){
-  if(!cool(p,'fumaca',dt))return;const s=fumacaS(L,M.cd);p.cd.fumaca=s.cd;
-  w.zones.push({k:'cloud',x:p.x,y:p.y-10,r:s.r,t:s.dur,dead:false});w.events.push({k:'smoke',x:p.x,y:p.y-10,r:s.r,t:s.dur},{k:'sfx',s:'freeze'});
+  if(!cool(p,'fumaca',dt))return;const s=fumacaS(L,M.cd,M.dmg);p.cd.fumaca=s.cd;
+  w.zones.push({k:'cloud',x:p.x,y:p.y-10,r:s.r,t:s.dur,dps:s.dps,dead:false});w.events.push({k:'smoke',x:p.x,y:p.y-10,r:s.r,t:s.dur},{k:'sfx',s:'freeze'});
 }
 export function veneno(){} // passivo: entra nos tiros pelo extra()
 export function marca(){}  // passivo: entra nos tiros pelo extra()

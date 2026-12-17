@@ -13,7 +13,7 @@ export function createClient({save,transport:t,onLobby=()=>{},onStart=()=>{},onS
     if(!isObj(m))return;
     switch(m.t){
       case 'welcome':me=String(m.id);break;
-      case 'lobby':mirror=null;onLobby(clean(m.players));break;
+      case 'lobby':mirror=null;onLobby(clean(m.players),mapById(m.map).id);break;
       case 'start':{const defs=clean(m.players);ids=defs.map(p=>p.id);me=String(m.you);mirror=createMirror(mapById(m.map),defs);onStart(mirror,me);break}
       case 'ev':if(Array.isArray(m.list))onEvent(m.list.filter(isObj).slice(0,50));break;
       case 'pause':onEvent([{k:'pause',on:!!m.on}]);break;

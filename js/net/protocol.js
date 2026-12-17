@@ -4,13 +4,13 @@ import {CLASSES} from '../data/classes.js';
 import {mods} from '../sim/powers/general.js';
 import {goalOf} from '../sim/spawn.js';
 const TYPES=Object.keys(ENEMIES);
-export const COLORS=['#ff7a3d','#ff9f1c','#9fe8ff','#4ee08a','#ffb347','#8ff5dc','#c9a6ff','#c39bff','#ff4d5e'];
+export const COLORS=['#ff7a3d','#ff9f1c','#9fe8ff','#4ee08a','#ffb347','#8ff5dc','#c9a6ff','#c39bff','#ff4d5e','#f4f8ff','#ffd23f'];
 export const SOUNDS=['shoot','hit','pop','gem','hurt','lvl','zap','boss','over','boom','spit','fuse','heal','charge','gold','meteor','freeze','shield','chain','win'];
 const MODES=['play','level','won','lost'];
-const EV={hit:1,kill:2,boom:3,warn:4,zap:5,ring:6,heal:7,hurt:8,shield:9,flee:10,sfx:11,chain:12,slash:13,whip:14,smoke:15};
+const EV={hit:1,kill:2,boom:3,warn:4,zap:5,ring:6,heal:7,hurt:8,shield:9,flee:10,sfx:11,chain:12,slash:13,whip:14,smoke:15,puddle:16};
 export const SHOTS=['bolt','ice','shuriken','kunai','sword','wave','beast'];
 const PETS=['lobo','urso','falcao'];
-const VER=2;
+const VER=3;
 const UA=v=>{const a=v/10000;return a>Math.PI?a-6.2832:a};
 const ANG=a=>Math.round(((a%6.2832)+6.2832)%6.2832*10000)%62832;
 const EVN=Object.fromEntries(Object.entries(EV).map(([k,v])=>[v,k]));
@@ -38,7 +38,7 @@ export function encodeSnapshot(w,pid,events,view={rx:900,ry:620}){
   const ens=w.enemies.filter(e=>!e.dead&&(ENEMIES[e.type].boss||ENEMIES[e.type].mini||near(e.x,e.y,e.r)));
   b.u16(ens.length);
   for(const e of ens){const T=ENEMIES[e.type];b.u16(e.id&65535);b.u8(TYPES.indexOf(e.type));b.p(e.x,e.y);b.u8(U8(Math.max(0,e.hp)/e.max*255));
-    const aim=T.k==='charge'&&e.st===1,f=(e.flash>0?1:0)|(e.frozen>0?2:0)|(e.elite?4:0)|(e.fuse>0?8:0)|(aim?16:0)|(e.hide?32:0)|(e.ch>0?64:0)|(T.boss?128:0);b.u8(f);
+    const aim=(T.k==='charge'||T.k==='phased')&&e.st===1,f=(e.flash>0?1:0)|(e.frozen>0?2:0)|(e.elite?4:0)|(e.fuse>0?8:0)|(aim?16:0)|(e.hide?32:0)|(e.ch>0?64:0)|(T.boss?128:0);b.u8(f);
     if(e.elite)b.u8(U8(e.r));if(e.fuse>0)b.u8(U8(e.fuse*100));if(aim){b.i8(e.dx*100);b.i8(e.dy*100)}if(e.ch>0)b.u8(U8(e.ch*100));if(T.boss)b.u8(e.phase||1)}
   const sh=w.shots.filter(s=>!s.dead&&near(s.x,s.y));b.u16(sh.length);for(const s of sh){b.u8(Math.max(0,SHOTS.indexOf(s.kind)));b.p(s.x,s.y);b.i16(S16(s.vx));b.i16(S16(s.vy))}
   const pt=(w.pets||[]).filter(q=>!q.dead&&near(q.x,q.y,60)).slice(0,255);b.u8(pt.length);for(const q of pt){b.u16(q.id&65535);b.u8(Math.max(0,PETS.indexOf(q.kind)));b.p(q.x,q.y);b.u8(q.face<0?1:0)}
@@ -61,6 +61,7 @@ export function encodeSnapshot(w,pid,events,view={rx:900,ry:620}){
     case 'slash':b.p(e.x,e.y);b.u16(ANG(e.a));b.u16(U16(e.r));break;
     case 'whip':b.p(e.x,e.y);b.u16(ANG(e.a));b.u16(U16(e.len));break;
     case 'smoke':b.p(e.x,e.y);b.u16(U16(e.r));b.u8(U8(e.t*20));break;
+    case 'puddle':b.p(e.x,e.y);b.u16(U16(e.r));b.u8(U8(e.t*20));b.u8(e.c?1:0);break;
   }}
   return b.done();
 }
@@ -92,6 +93,7 @@ export function decodeSnapshot(buf,ids=[]){
       case 'slash':{const [x,y]=r.p();e={k,x,y,a:UA(r.u16()),r:r.u16()};break}
       case 'whip':{const [x,y]=r.p();e={k,x,y,a:UA(r.u16()),len:r.u16()};break}
       case 'smoke':{const [x,y]=r.p();e={k,x,y,r:r.u16(),t:r.u8()/20};break}
+      case 'puddle':{const [x,y]=r.p();e={k,x,y,r:r.u16(),t:r.u8()/20,c:r.u8()};break}
       default:return null}
       s.events.push(e)}
     return s;

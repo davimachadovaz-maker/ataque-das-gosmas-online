@@ -15,7 +15,7 @@ export const POWERS={
   pele:{n:'Pele de Ferro',cls:'espadachim',max:5,d:['','Recebe 8% menos dano e cura 1 por segundo','12% menos dano','Cura 2 por segundo','16% menos dano','20% menos dano e cura 3 por segundo']},
   shuriken:{n:'Shuriken',cls:'ninja',max:6,d:['','Joga shuriken rápida no monstro mais perto','+1 shuriken','Atravessa 1 monstro','+20% de dano','Joga 25% mais rápido','+1 shuriken e atravessa mais 1']},
   kunai:{n:'Kunais em Leque',cls:'ninja',max:5,d:['','Leque de 5 kunais','+2 kunais','Mais dano','Sai mais vezes','+3 kunais e muito dano']},
-  fumaca:{n:'Bomba de Fumaça',cls:'ninja',max:5,d:['','Fumaça que deixa os monstros lentos e perdidos','Fumaça maior','Dura mais','Sai mais vezes','Fumaça enorme']},
+  fumaca:{n:'Bomba de Fumaça',cls:'ninja',max:5,d:['','Fumaça que fere e deixa os monstros lentos e perdidos','Fumaça maior e mais forte','Dura mais','Sai mais vezes e fere mais','Fumaça enorme']},
   veneno:{n:'Veneno',cls:'ninja',max:5,d:['','Seus ataques envenenam por 3 s','Veneno mais forte','Dura mais','Veneno mais forte','Veneno muito forte']},
   marca:{n:'Marca da Morte',cls:'ninja',max:5,d:['','10% de chance de crítico (2,5× dano)','15% de chance','Crítico de 3× dano','20% de chance','25% de chance e 3,5× dano']},
   lobo:{n:'Lobo',cls:'domador',max:6,d:['','Um lobo persegue e morde os monstros','Mordida mais forte','+1 lobo','Lobos mais rápidos','Mordida muito forte','+1 lobo']},
@@ -48,9 +48,9 @@ export const ondaS=(L,m=1,cd=1)=>({cd:at([0,3,3,3,2.2,2],L)*cd,dmg:at([0,30,40,4
 export const gritoS=(L,cd=1)=>({cd:10*cd,dur:at([0,4,6,6,6,7],L),mult:at([0,1.2,1.2,1.3,1.3,1.45],L),r:at([0,220,220,220,320,320],L)});
 export const peleS=L=>({armor:at([0,.08,.12,.12,.16,.2],L),regen:at([0,1,1,2,2,3],L)});
 // Ninja
-export const shurikenS=(L,m=1,cd=1)=>({n:1+(L>=2)+(L>=6),pierce:(L>=3)+(L>=6),dmg:13*(L>=4?1.2:1)*m,cd:.42*(L>=5?.75:1)*cd});
-export const kunaiS=(L,m=1,cd=1)=>({n:at([0,5,7,7,7,10],L),dmg:at([0,14,14,20,20,28],L)*m,cd:at([0,2.4,2.4,2.4,1.8,1.6],L)*cd});
-export const fumacaS=(L,cd=1)=>({cd:at([0,9,9,9,7,7],L)*cd,r:at([0,120,150,150,150,200],L),dur:at([0,3,3,4.5,4.5,5],L)});
+export const shurikenS=(L,m=1,cd=1)=>({n:1+(L>=2)+(L>=6),pierce:(L>=3)+(L>=6),dmg:16*(L>=4?1.2:1)*m,cd:.42*(L>=5?.75:1)*cd});
+export const kunaiS=(L,m=1,cd=1)=>({n:at([0,5,7,7,7,10],L),dmg:at([0,16,16,24,24,34],L)*m,cd:at([0,2.4,2.4,2.4,1.8,1.6],L)*cd});
+export const fumacaS=(L,cd=1,m=1)=>({cd:at([0,9,9,9,7,7],L)*cd,r:at([0,120,150,150,150,200],L),dur:at([0,3,3,4.5,4.5,5],L),dps:at([0,14,20,20,28,36],L)*m});
 export const venenoS=(L,m=1)=>({dps:at([0,6,10,10,15,24],L)*m,dur:at([0,3,3,4.5,4.5,5],L)});
 export const marcaS=L=>({ch:at([0,.1,.15,.15,.2,.25],L),mult:at([0,2.5,2.5,3,3,3.5],L)});
 // Domador

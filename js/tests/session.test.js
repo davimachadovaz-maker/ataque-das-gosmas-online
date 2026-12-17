@@ -4,13 +4,13 @@ import {createClient} from '../net/client.js';
 import {memoryPair} from '../net/memory.js';
 import {spawnEnemy} from '../sim/spawn.js';
 const save = n => ({name:n, cls:'mago', look:null});
-function room(nGuests=1, names){
-  const host = createHost({me:'p1', save:save('Davi'), onLobby(){}, onEvent(){}});
+function room(nGuests=1, names, unlocked){
+  const host = createHost({me:'p1', save:{...save('Davi'), unlocked}, onLobby(){}, onEvent(){}});
   const guests = [];
   for (let i=0;i<nGuests;i++){
     const [a,b] = memoryPair(); host.addConn(a);
     const g = {lobby:null, start:null, events:[], closed:null, snaps:0};
-    g.c = createClient({save:save(names?names[i]:'Amigo'+i), transport:b, onLobby:l=>g.lobby=l, onStart:(m,you)=>g.start={m,you}, onSnap:()=>g.snaps++, onEvent:l=>g.events.push(...l), onClose:r=>g.closed=r});
+    g.c = createClient({save:save(names?names[i]:'Amigo'+i), transport:b, onLobby:(l,m)=>{g.lobby=l;g.map=m}, onStart:(m,you)=>g.start={m,you}, onSnap:()=>g.snaps++, onEvent:l=>g.events.push(...l), onClose:r=>g.closed=r});
     g.t = b; g.hostSide = a; guests.push(g);
   }
   return {host, guests};
@@ -53,3 +53,7 @@ test('sessão: classe inválida vira mago', () => { const {host,guests} = room(1
 test('sessão: troca de classe depois de começar é ignorada', () => { const {host,guests} = room(1); guests[0].c.setClass('ninja'); host.start('campina'); guests[0].c.setClass('domador'); eq(host.lobby()[1].cls, 'ninja'); eq(host.world.players[1].cls, 'ninja') })
 test('sessão: partida usa a classe escolhida de cada um', () => { const {host,guests} = room(1); guests[0].c.setClass('espadachim'); host.start('campina'); eq(guests[0].start.m.players[1].cls, 'espadachim'); eq(host.world.players[1].powers, {corte:1}) })
 test('sessão: depois de voltar para a sala o convidado troca de classe de novo', () => { const {host,guests} = room(1); guests[0].c.setClass('ninja'); host.start('campina'); host.backToLobby(); guests[0].c.setClass('domador'); eq(host.lobby()[1].cls, 'domador') })
+test('sessão: anfitrião escolhe mapa liberado e o convidado vê', () => { const {host,guests} = room(1, null, ['campina','floresta','deserto']); eq(guests[0].map, 'campina'); ok(host.setMap('deserto')); eq(host.map, 'deserto'); eq(guests[0].map, 'deserto'); const w = host.start(); eq(w.map.id, 'deserto'); eq(guests[0].start.m.map.id, 'deserto') })
+test('sessão: mapa trancado ou inventado é ignorado', () => { const {host,guests} = room(1, null, ['campina','floresta']); ok(!host.setMap('vulcao')); ok(!host.setMap('__proto__')); eq(host.map, 'campina'); eq(guests[0].map, 'campina'); eq(host.start('vulcao').map.id, 'campina') })
+test('sessão: não troca de mapa com a partida rolando', () => { const {host} = room(1, null, ['campina','floresta']); host.start(); ok(!host.setMap('floresta')); host.backToLobby(); ok(host.setMap('floresta')) })
+test('sessão: convidado não consegue mandar trocar o mapa', () => { const {host,guests} = room(1, null, ['campina','floresta']); guests[0].t.send('r', {t:'map', id:'floresta'}); eq(host.map, 'campina') })

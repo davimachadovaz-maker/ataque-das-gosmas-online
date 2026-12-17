@@ -34,9 +34,10 @@
       <h1 class="title">Ataque das Gosmas <span>Online</span></h1>
       <div class="card">
         <p class="lead">As gosmas voltaram, e agora tem chefão de verdade!</p>
-        <p>Seu herói ataca sozinho. Você anda, desvia, pega cristais e escolhe um poder novo a cada nível. Derrote 2000 gosmas (mais 2000 para cada amigo): com 70% da meta o Rei Gosma aparece. Vença o rei e bata a meta para passar de mapa.</p>
+        <p>Seu herói ataca sozinho. Você anda, desvia, pega cristais e escolhe um poder novo a cada nível. Derrote 2000 monstros (mais 2000 para cada amigo): com 70% da meta o chefão do mapa aparece. Vença o chefão e bata a meta para liberar o próximo mapa.</p>
         <label class="field">Seu nome <input id="mName" maxlength="12" autocomplete="nickname" spellcheck="false"></label>
         <p class="small" style="margin:4px 0">Sua classe</p><div class="clsPick" id="mCls" role="group" aria-label="Escolha sua classe"></div>
+        <p class="small" style="margin:4px 0">Mapa</p><div class="mapPick" id="mMap" role="group" aria-label="Escolha o mapa"></div>
         <button class="go" id="bPlay">Jogar sozinho</button>
         <div class="row"><button class="go sm" id="bHost">Criar sala</button><button class="go sm" id="bJoin">Entrar numa sala</button></div>
         <div class="row"><button class="ghost" id="mSound">Som ligado</button></div>
@@ -52,6 +53,7 @@
       <div class="code" id="lCode">· · · · ·</div>
       <div class="row" style="margin-top:6px"><button class="ghost" id="lCopy">Copiar link da sala</button></div>
       <p class="small" id="lHelp" style="margin:10px 0 6px">Mande o link (ou o código) para seus amigos. Cada um abre no próprio computador ou celular e entra. Até 4 jogadores.</p>
+      <p class="small" style="margin:6px 0" id="lMapL">Mapa</p><div class="mapPick" id="lMap" role="group" aria-label="Mapa da sala"></div>
       <p class="small" style="margin:6px 0">Sua classe</p><div class="clsPick" id="lCls" role="group" aria-label="Escolha sua classe"></div>
       <ul id="lList"></ul>
       <p id="lMsg" class="msg" aria-live="polite"></p>
