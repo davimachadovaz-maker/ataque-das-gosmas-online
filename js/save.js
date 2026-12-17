@@ -7,6 +7,8 @@ export function loadSave(storage=store()){
   const d=defaultSave();
   try{const raw=storage&&storage.getItem(KEY);if(!raw)return d;const s=JSON.parse(raw);if(!s||typeof s!=='object')return d;
     const out={...d,...s};out.unlocked=['campina',...(Array.isArray(out.unlocked)?out.unlocked:[]).filter(id=>id!=='campina'&&known(id))].filter((id,i,a)=>a.indexOf(id)===i);out.map=out.unlocked.includes(out.map)?out.map:'campina';if(!out.maps||typeof out.maps!=='object')out.maps={};
+    // vitória antiga (de quando o mapa seguinte ainda não existia) libera o seguinte
+    MAPS.forEach((m,i)=>{const nx=MAPS[i+1],r=out.maps[m.id];if(nx&&r&&r.clears>0&&!out.unlocked.includes(nx.id))out.unlocked.push(nx.id)});
     out.name=String(out.name||'Mago').slice(0,12);out.muted=!!out.muted;return out}
   catch(e){return d}
 }
