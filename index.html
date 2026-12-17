@@ -35,7 +35,9 @@
       <div class="card">
         <p class="lead">As gosmas voltaram, e agora tem chefão de verdade!</p>
         <p>Seu herói ataca sozinho. Você anda, desvia, pega cristais e escolhe um poder novo a cada nível. Aguente 9 minutos na Campina e derrote o Rei Gosma para vencer o mapa.</p>
+        <label class="field">Seu nome <input id="mName" maxlength="12" autocomplete="nickname" spellcheck="false"></label>
         <button class="go" id="bPlay">Jogar sozinho</button>
+        <div class="row"><button class="go sm" id="bHost">Criar sala</button><button class="go sm" id="bJoin">Entrar numa sala</button></div>
         <div class="row"><button class="ghost" id="mSound">Som ligado</button></div>
         <p class="small" style="margin:12px 0 0">Computador: WASD ou setas para andar, Espaço para o especial, P para pausar. Celular: arraste o dedo para andar e toque no botão redondo para o especial.</p>
         <p class="small" id="mBest" style="margin:4px 0 0"></p>
@@ -43,12 +45,34 @@
     </div>
   </div>
 
+  <div id="lobby" class="ov" hidden>
+    <div class="card ovc"><h2>Sala</h2>
+      <p class="small" style="margin:0">Código da sala</p>
+      <div class="code" id="lCode">· · · · ·</div>
+      <div class="row" style="margin-top:6px"><button class="ghost" id="lCopy">Copiar link da sala</button></div>
+      <p class="small" id="lHelp" style="margin:10px 0 6px">Mande o link (ou o código) para seus amigos. Cada um abre no próprio computador ou celular e entra. Até 4 jogadores.</p>
+      <ul id="lList"></ul>
+      <p id="lMsg" class="msg" aria-live="polite"></p>
+      <div class="row"><button class="go" id="lStart">Começar</button></div>
+      <div class="row"><button class="ghost" id="lLeave">Sair da sala</button></div></div>
+  </div>
+
+  <div id="join" class="ov" hidden>
+    <div class="card ovc"><h2>Entrar numa sala</h2>
+      <label class="field">Código da sala <input id="jCode" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
+      <p id="jMsg" class="msg" aria-live="polite"></p>
+      <div class="row"><button class="go" id="jGo">Entrar</button></div>
+      <div class="row"><button class="ghost" id="jBack">Voltar</button></div></div>
+  </div>
+
+  <div id="downMsg" hidden>Você caiu! Um amigo pode te reviver ficando do seu lado.</div>
+
   <div id="lvlup" class="ov" hidden>
-    <div class="lvwrap"><h2 class="big" id="lvTitle">Nível 2!</h2><p class="sub" id="lvSub">Escolha um poder</p><div id="cards"></div></div>
+    <div class="lvwrap"><h2 class="big" id="lvTitle">Nível 2!</h2><p class="sub" id="lvSub">Escolha um poder</p><div id="cards"></div><p class="sub" id="lvWait" hidden>Esperando os amigos escolherem…</p></div>
   </div>
 
   <div id="pause" class="ov" hidden>
-    <div class="card ovc"><h2>Pausado</h2><p>Os monstros estão congelados esperando você.</p>
+    <div class="card ovc"><h2>Pausado</h2><p id="pMsg">Os monstros estão congelados esperando você.</p>
       <div class="row"><button class="go" id="bResume">Continuar</button></div>
       <div class="row"><button class="ghost" id="bRestart">Recomeçar</button><button class="ghost" id="bQuit">Menu</button></div></div>
   </div>
