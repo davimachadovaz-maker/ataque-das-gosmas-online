@@ -1,0 +1,70 @@
+// Desenha o mundo: só drawImage de sprites prontos, só o que está na tela, ordenado por Y em baldes.
+import {ENEMIES} from '../data/enemies.js';
+import {auraS,estrelasS} from '../data/powers.js';
+const reduce=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK='#1b1f3b',BUCKET=24,buckets=[],ents=[];
+const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+export function drawWorld(c,world,view,alpha,bank,ground,fx,players,meId){
+  const {x:cx,y:cy,z,W,H,dpr,time}=view,k=z*dpr,sh=fx.shake()*14;
+  const ox=W*dpr/2-cx*k+(sh?(Math.random()*2-1)*sh*dpr:0),oy=H*dpr/2-cy*k+(sh?(Math.random()*2-1)*sh*dpr:0);
+  const hw=W/z/2+80,hh=H/z/2+120,v={x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh};
+  const inV=(x,y,m=0)=>x>v.x0-m&&x<v.x1+m&&y>v.y0-m&&y<v.y1+m;
+  c.setTransform(k,0,0,k,ox,oy);
+  ground.draw(c,v);
+  fx.drawUnder(c,inV);
+  // avisos que vêm do estado dos monstros
+  for(const e of world.enemies){const T=ENEMIES[e.type];
+    if(T.k==='bomb'&&e.fuse>0&&inV(e.x,e.y,110)){const a=reduce?.35:.3+.2*Math.sin(time*30);c.fillStyle=`rgba(255,77,94,${a.toFixed(3)})`;circ(c,e.x,e.y,105);c.fill();c.strokeStyle='rgba(255,77,94,.9)';c.lineWidth=3;c.setLineDash([12,8]);c.stroke();c.setLineDash([])}
+    else if(T.k==='charge'&&e.st===1&&inV(e.x,e.y,420)){const L=(T.dash||560)*(T.mini?.75:.55),x2=e.x+e.dx*L,y2=e.y+e.dy*L;c.lineCap='round';c.strokeStyle='rgba(255,77,94,.25)';c.lineWidth=e.r*1.8;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(x2,y2);c.stroke();c.strokeStyle='rgba(255,77,94,.9)';c.lineWidth=3;c.setLineDash([14,10]);c.stroke();c.setLineDash([])}}
+  for(const p of world.players){if(p.down||!p.powers.aura)continue;const s=auraS(p.powers.aura),x=lerp(p.px,p.x,alpha),ay=lerp(p.py,p.y,alpha)-18;if(!inV(x,ay,s.r))continue;
+    const g=c.createRadialGradient(x,ay,s.r*.3,x,ay,s.r);g.addColorStop(0,'rgba(255,150,60,0)');g.addColorStop(1,'rgba(255,110,40,.3)');c.fillStyle=g;circ(c,x,ay,s.r);c.fill();
+    c.setLineDash([10,10]);c.lineDashOffset=reduce?0:-time*30;c.strokeStyle='rgba(255,110,40,.7)';c.lineWidth=3;c.stroke();c.setLineDash([])}
+  for(const g of world.gems){if(!inV(g.x,g.y))continue;const s=bank.gem[g.v>=10?2:g.v>=3?1:0],y=g.y+(reduce?0:Math.sin(time*4+g.x)*2);c.drawImage(s.img,g.x-s.ax,y-s.ay,s.w,s.h)}
+  for(const it of world.items){if(!inV(it.x,it.y))continue;const s=bank.item[it.k],y=it.y+(reduce?0:Math.sin(time*5)*3);c.drawImage(s.img,it.x-s.ax,y-s.ay,s.w,s.h)}
+  // monstros e jogadores ordenados por Y (baldes reaproveitados, sem sort)
+  ents.length=0;
+  for(const e of world.enemies){if(e.dead)continue;const x=lerp(e.px,e.x,alpha),y=lerp(e.py,e.y,alpha);if(!inV(x,y,e.r*2))continue;e._x=x;e._y=y+e.r*.6;ents.push(e)}
+  for(const p of world.players){if(!p.connected)continue;p._x=lerp(p.px,p.x,alpha);p._y=lerp(p.py,p.y,alpha);p._pl=1;ents.push(p)}
+  const nb=Math.ceil((v.y1-v.y0)/BUCKET)+8;for(let i=0;i<nb;i++){if(!buckets[i])buckets[i]=[];buckets[i].length=0}
+  for(const e of ents){const i=Math.max(0,Math.min(nb-1,Math.floor((e._y-v.y0)/BUCKET)+4));buckets[i].push(e)}
+  for(let i=0;i<nb;i++){const b=buckets[i];for(let j=0;j<b.length;j++){const e=b[j];if(e._pl)drawPlayer(c,e,players[e.id],time,k,ox,oy);else drawEnemy(c,e,bank,time,k,ox,oy)}}
+  c.setTransform(k,0,0,k,ox,oy);
+  for(const p of world.players){if(p.down||!p.powers.estrelas)continue;const s=estrelasS(p.powers.estrelas),x=lerp(p.px,p.x,alpha),y=lerp(p.py,p.y,alpha)-18,st=bank.star;
+    for(let i=0;i<s.n;i++){const a=(p.orbA||0)+i*6.283/s.n;c.drawImage(st.img,x+Math.cos(a)*s.r-st.ax,y+Math.sin(a)*s.r-st.ay,st.w,st.h)}}
+  c.lineCap='round';
+  for(const s of world.shots){if(!inV(s.x,s.y))continue;const sx=lerp(s.px??s.x,s.x,alpha),sy=lerp(s.py??s.y,s.y,alpha);
+    if(s.kind==='bolt'){c.strokeStyle='rgba(127,240,255,.55)';c.lineWidth=7;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx-s.vx*.035,sy-s.vy*.035);c.stroke()}
+    const sp=s.kind==='ice'?bank.ice:bank.bolt;c.drawImage(sp.img,sx-sp.ax,sy-sp.ay,sp.w,sp.h)}
+  for(const b of world.ebullets){const x=lerp(b.px??b.x,b.x,alpha),y=lerp(b.py??b.y,b.y,alpha);if(!inV(x,y))continue;const s=bank.ball(b.col||'#ffb347',b.r||9);c.drawImage(s.img,x-s.ax,y-s.ay,s.w,s.h)}
+  fx.drawOver(c,inV,bank,k);
+  // nomes (só com amigos)
+  if(world.players.length>1){c.font='800 13px Nunito,system-ui,sans-serif';c.textAlign='center';c.lineJoin='round';
+    for(const p of world.players){if(!p.connected)continue;const x=p._x,y=p._y-98;c.lineWidth=4;c.strokeStyle=INK;c.strokeText(p.name,x,y);c.fillStyle=p.id===meId?'#ffd23f':'#fff';c.fillText(p.name,x,y)}}
+  c.setTransform(dpr,0,0,dpr,0,0);
+  return v;
+}
+function drawEnemy(c,e,bank,time,k,ox,oy){
+  const T=ENEMIES[e.type],sp=bank.enemy[e.type],s=e.r/sp.r,K=T.k;
+  let w=reduce?0:Math.sin(time*7+e.ph)*.07,sx=(1+w)*s,sy=(1-w)*s,jx=0;
+  if(K==='bomb'&&e.fuse>0){const g=1+(.85-e.fuse)/.85*.3;sx*=g;sy*=g}
+  if(K==='spit'&&e.ch>0){const g=1-e.ch/.45;sx*=1+g*.22;sy*=1-g*.1}
+  if(K==='charge'&&e.st===1&&!reduce)jx=Math.random()*5-2.5;
+  const X=(e._x+jx)*k+ox,Y=e._y*k+oy;
+  if(e.elite){c.setTransform(k,0,0,k,ox,oy);c.strokeStyle='#ffd23f';c.lineWidth=4;c.beginPath();c.ellipse(e._x,e._y,e.r*1.15,e.r*.38,0,0,7);c.stroke()}
+  if(e.frozen>0){c.setTransform(k,0,0,k,ox,oy);c.fillStyle='rgba(160,230,255,.55)';c.beginPath();c.ellipse(e._x,e._y-e.r*.6,e.r*1.25,e.r*1.1,0,0,7);c.fill()}
+  c.setTransform(k*sx,0,0,k*sy,X,Y);
+  const blink=K==='bomb'&&e.fuse>0&&Math.floor(e.fuse*14)%2===0;
+  c.drawImage(e.flash>0||blink?sp.flash:sp.img,-sp.ax,-sp.ay,sp.w,sp.h);
+  if(T.bar&&e.hp<e.max&&!T.boss){c.setTransform(k,0,0,k,ox,oy);const bw=Math.max(32,e.r*1.6),by=e._y-e.r*2.1-6;c.fillStyle=INK;c.fillRect(e._x-bw/2-1,by,bw+2,6);c.fillStyle='#ff4d5e';c.fillRect(e._x-bw/2,by+1,bw*Math.max(0,e.hp/e.max),4)}
+}
+function drawPlayer(c,p,sp,time,k,ox,oy){
+  if(!sp)return;const bob=p.moving&&!reduce?Math.abs(Math.sin(p.walk))*3:Math.sin(time*3);
+  c.setTransform(k,0,0,k,ox,oy);
+  if(p.shield){c.fillStyle='rgba(120,220,255,.18)';c.strokeStyle='rgba(120,220,255,.85)';c.lineWidth=3;circ(c,p._x,p._y-40,46);c.fill();c.stroke()}
+  if(p.down){c.globalAlpha=.55;c.strokeStyle='#ff4d5e';c.lineWidth=3;c.setLineDash([8,8]);circ(c,p._x,p._y-20,60);c.stroke();c.setLineDash([])}
+  else if(p.inv>0&&Math.floor(p.inv*16)%2===0)c.globalAlpha=.45;
+  c.setTransform(k*p.face,0,0,k,p._x*k+ox,(p._y-bob)*k+oy);
+  c.drawImage(sp.img,-sp.ax,-sp.ay,sp.w,sp.h);
+  c.globalAlpha=1;
+}
