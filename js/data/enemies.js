@@ -37,14 +37,14 @@ export const ENEMIES={
   lavaGigante:{r:46,hp:1200,spd:52,dmg:20,xp:15,col:'#ff6a1f',k:'lava',puddleR:90,look:'lava',summon:['lava',2,7],mini:1,heavy:1,bar:1,n:'Gosmona de Lava'},
   golemGigante:{r:56,hp:1600,spd:38,dmg:24,xp:15,col:'#7a7280',k:'slam',slamR:190,look:'golem',mini:1,heavy:1,bar:1,n:'Golem Gigante'},
   // chefões com fases (motor em sim/bosses.js)
-  rainha:{r:58,hp:3200,spd:70,dmg:20,xp:40,col:'#6a55a8',boss:1,heavy:1,k:'phased',look:'bat',crown:1,n:'Rainha Morcego',phases:[
+  rainha:{r:58,hp:3200,spd:70,dash:820,dmg:20,xp:40,col:'#6a55a8',boss:1,heavy:1,k:'phased',look:'bat',crown:1,n:'Rainha Morcego',phases:[
     {hp:1,spd:1,atk:[['ring',2.6,{n:12,spd:180,col:'#c9a6ff'}],['summon',7,{type:'morcego',n:5}]]},
     {hp:.5,spd:1.35,atk:[['dive',3.2,{dash:820}],['ring',2,{n:16,spd:200,col:'#c9a6ff'}],['summon',6,{type:'fantasma',n:3}]]}]},
   farao:{r:60,hp:4200,spd:50,dmg:22,xp:40,col:'#e8c95a',boss:1,heavy:1,k:'phased',look:'mummy',crown:1,n:'Faraó Gosma',phases:[
     {hp:1,spd:1,atk:[['cone',2.4,{n:7,spread:.9,spd:230,col:'#ffb347'}],['summon',8,{type:'mumia',n:3}]]},
     {hp:.66,spd:1.1,atk:[['slam',4,{r:150,t:1}],['ring',2.6,{n:14,spd:190,col:'#ffb347'}],['summon',8,{type:'escorpiao',n:3}]]},
     {hp:.33,spd:1.4,atk:[['spiral',.18,{n:3,spd:210,col:'#ffb347'}],['slam',3,{r:150,t:.9}],['summon',7,{type:'verme',n:2}]]}]},
-  dragao:{r:64,hp:5400,spd:56,dmg:24,xp:40,col:'#7fc8f0',boss:1,heavy:1,k:'phased',look:'ice',crown:1,n:'Dragão de Gelo',phases:[
+  dragao:{r:64,hp:5400,spd:56,dash:860,dmg:24,xp:40,col:'#7fc8f0',boss:1,heavy:1,k:'phased',look:'ice',crown:1,n:'Dragão de Gelo',phases:[
     {hp:1,spd:1,atk:[['cone',1.8,{n:9,spread:.7,spd:250,col:'#9fe8ff',chill:1}],['summon',8,{type:'gelada',n:4}]]},
     {hp:.66,spd:1.15,atk:[['meteors',5,{n:5,r:110,t:1.1,chill:1}],['ring',2.4,{n:18,spd:200,col:'#9fe8ff'}],['summon',8,{type:'pinguim',n:4}]]},
     {hp:.33,spd:1.45,atk:[['dive',3,{dash:860}],['cone',1.4,{n:11,spread:.9,spd:270,col:'#9fe8ff',chill:1}],['meteors',5,{n:6,r:110,t:1,chill:1}],['summon',8,{type:'yeti',n:2}]]}]},

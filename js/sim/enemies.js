@@ -2,7 +2,7 @@ import {ENEMIES} from '../data/enemies.js';
 import {clamp,rand,d2} from '../core/math.js';
 import {hurtPlayer,boom,hit,puddle} from './combat.js';
 import {spawnEnemy} from './spawn.js';
-import {king,splitBoss} from './bosses.js';
+import {king,splitBoss,phased} from './bosses.js';
 const near=[];
 function target(w,x,y){let b=null,bd=Infinity;for(const p of w.players){if(p.down||!p.connected)continue;const q=d2(x,y,p.x,p.y-18);if(q<bd){bd=q;b=p}}return b}
 export function updateEnemies(w,dt){
@@ -71,6 +71,7 @@ export function updateEnemies(w,dt){
       else{e.cd-=dt;if(e.cd<=0&&l<R*.9){e.st=1;e.tm=.9;w.events.push({k:'warn',x:e.x,y:e.y,r:R,t:.9})}}
     }
     else if(K==='king'){[vx,vy]=king(w,e,dt,p,ux,uy,sp)}
+    else if(K==='phased'){[vx,vy]=phased(w,e,dt,p,ux,uy,sp)}
     else if(K==='splitBoss'){[vx,vy]=splitBoss(w,e,dt,ux,uy,sp)}
     e.x+=vx*dt;e.y+=vy*dt;
     if(!T.boss){G.query(e.x,e.y,e.r+30,near);for(let i=0;i<near.length;i++){const o=near[i];if(o===e||o.dead)continue;const ox=e.x-o.x,oy=e.y-o.y,q=ox*ox+oy*oy,m=(e.r+o.r)*.85;if(q<m*m&&q>.01){const d=Math.sqrt(q),f=(m-d)/d*.25;e.x+=ox*f;e.y+=oy*f}}}

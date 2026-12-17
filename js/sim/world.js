@@ -29,7 +29,7 @@ function shots(w,dt){
       for(const e of near){if(e.dead||e.hide||s.hit.includes(e.id))continue;const rr=e.r+s.r;if(d2(s.x,s.y,e.x,e.y)<rr*rr){if(s.kind==='ice'){s.dead=true;s.onHit&&s.onHit(w,s);break}hit(w,e,s.dmg,s.vx*.012,s.vy*.012,false,s.crit?1:0);if(s.poison&&!e.dead){e.poison=Math.max(e.poison||0,s.pdur);e.pdps=Math.max(e.pdps||0,s.poison)}s.hit.push(e.id);if(s.pierce<=0){s.dead=true;break}s.pierce--}}}
   }
   for(const b of w.ebullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0){b.dead=true;continue}const rr=(b.r||9)+17;
-    for(const p of w.players){if(p.down||p.inv>0||!p.connected)continue;if(d2(b.x,b.y,p.x,p.y-20)<rr*rr){b.dead=true;hurtPlayer(w,p,b.dmg);break}}}
+    for(const p of w.players){if(p.down||p.inv>0||!p.connected)continue;if(d2(b.x,b.y,p.x,p.y-20)<rr*rr){b.dead=true;if(b.chill)p.chill=2;hurtPlayer(w,p,b.dmg);break}}}
 }
 const near2=[];
 function zones(w,dt){
@@ -37,7 +37,7 @@ function zones(w,dt){
     if(z.k==='gas'||z.k==='fire'){for(const p of w.players)if(!p.down&&p.connected&&d2(z.x,z.y,p.x,p.y-18)<(z.r+10)*(z.r+10))hurtPlayer(w,p,z.dmg);if(z.t<=0)z.dead=true;continue}
     if(z.k==='cloud'){w.grid.query(z.x,z.y,z.r+40,near2);for(const e of near2){if(e.dead||ENEMIES[e.type].boss)continue;if(d2(e.x,e.y,z.x,z.y)<z.r*z.r){e.slow=Math.max(e.slow,.3);e.lost=Math.max(e.lost||0,.3)}}if(z.t<=0)z.dead=true;continue}
     if(z.t>0)continue;z.dead=true;
-    if(z.k==='slam'){w.events.push({k:'boom',x:z.x,y:z.y,r:z.r,col:'#ff9f1c'});for(const p of w.players)if(!p.down&&d2(z.x,z.y,p.x,p.y-18)<z.r*z.r)hurtPlayer(w,p,z.dmg)}
+    if(z.k==='slam'){w.events.push(z.chill?{k:'boom',x:z.x,y:z.y,r:z.r,col:'#9fe8ff',ice:1}:{k:'boom',x:z.x,y:z.y,r:z.r,col:'#ff9f1c'});for(const p of w.players)if(!p.down&&d2(z.x,z.y,p.x,p.y-18)<z.r*z.r){if(z.chill)p.chill=2.5;hurtPlayer(w,p,z.dmg)}}
     else if(z.k==='meteor'){boom(w,z.x,z.y,z.r,0,z.dmg,'#ff7a3d')}
     else if(z.fn)z.fn(w,z);
   }
