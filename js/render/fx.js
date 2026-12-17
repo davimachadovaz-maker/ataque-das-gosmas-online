@@ -12,6 +12,8 @@ export function createFx(){
   const Z=ring(20,()=>({on:false,x:0,y:0,t:0,seed:0}));
   const C=ring(16,()=>({on:false,pts:null,t:0}));
   const S=ring(90,()=>({on:false,x:0,y:0,r:0,t:0,col:''}));
+  const SL=ring(30,()=>({on:false,x:0,y:0,a:0,r:0,t:0,len:0,whip:false}));
+  const SM=ring(12,()=>({on:false,x:0,y:0,r:0,t:0,dur:1}));
   let shake=0;
   function burst(x,y,col,n){if(reduce)n=Math.ceil(n/3);for(let i=0;i<n;i++){const q=P.next(),a=Math.random()*6.283,v=60+Math.random()*200;q.x=x;q.y=y;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v;q.t=0;q.life=.35+Math.random()*.35;q.col=col;q.r=3+Math.random()*4}}
   function num(x,y,n,col){const q=N.next();q.x=x+(Math.random()*12-6);q.y=y;q.t=0;q.txt=String(n);q.col=col}
@@ -25,6 +27,9 @@ export function createFx(){
         case 'warn':{const q=W.next();q.x=e.x;q.y=e.y;q.r=e.r;q.t=e.t;q.dur=e.t;q.meteor=!!e.meteor;break}
         case 'zap':{const z=Z.next();z.x=e.x;z.y=e.y;z.t=.22;z.seed=Math.random()*100;break}
         case 'chain':{const c=C.next();c.pts=e.pts;c.t=.2;break}
+        case 'slash':{const q=SL.next();q.x=e.x;q.y=e.y;q.a=e.a;q.r=e.r;q.t=.18;q.whip=false;break}
+        case 'whip':{const q=SL.next();q.x=e.x;q.y=e.y;q.a=e.a;q.len=e.len;q.t=.2;q.whip=true;break}
+        case 'smoke':{const q=SM.next();q.x=e.x;q.y=e.y;q.r=e.r;q.t=e.t;q.dur=e.t;break}
         case 'hurt':num(e.x,e.y-70,'-'+e.n,'red');if(!meId||e.id===meId)shake=Math.max(shake,.3);break;
         case 'heal':num(e.x,e.y-64,'+'+e.n,'green');break;
         case 'flee':burst(e.x,e.y,'#ffd23f',16);break;
@@ -38,6 +43,8 @@ export function createFx(){
       for(const q of W.a)if(q.on){q.t-=dt;if(q.t<=0)q.on=false}
       for(const q of Z.a)if(q.on){q.t-=dt;if(q.t<=0)q.on=false}
       for(const q of C.a)if(q.on){q.t-=dt;if(q.t<=0)q.on=false}
+      for(const q of SL.a)if(q.on){q.t-=dt;if(q.t<=0)q.on=false}
+      for(const q of SM.a)if(q.on){q.t-=dt;if(q.t<=0)q.on=false}
       for(const q of S.a)if(q.on){q.t+=dt;if(q.t>6)q.on=false}
       shake=Math.max(0,shake-dt);
     },
@@ -50,6 +57,9 @@ export function createFx(){
       c.lineCap='round';
       for(const z of Z.a)if(z.on&&inV(z.x,z.y,60)){const a=z.t/.22;c.globalAlpha=a;c.beginPath();let x=z.x,y=z.y-420,i=0;c.moveTo(x,y);while(y<z.y-40){y+=40;i++;x=z.x+(Math.sin(z.seed+i*12.9)*22)*((z.y-y)/420+.1);c.lineTo(x,y)}c.lineTo(z.x,z.y);c.strokeStyle='#fff7b0';c.lineWidth=7;c.stroke();c.strokeStyle='#ffd23f';c.lineWidth=3;c.stroke();c.fillStyle='rgba(255,247,176,.55)';circ(c,z.x,z.y,26*a+8);c.fill();c.globalAlpha=1}
       for(const ch of C.a)if(ch.on){const p=ch.pts;c.globalAlpha=ch.t/.2;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.strokeStyle='#c9f6ff';c.lineWidth=6;c.stroke();c.strokeStyle='#33d6ff';c.lineWidth=2.5;c.stroke();c.globalAlpha=1}
+      for(const q of SM.a)if(q.on&&inV(q.x,q.y,q.r)){c.globalAlpha=Math.min(1,q.t/.5,(q.dur-q.t)/.15+.2)*.5;c.fillStyle='#c3c8d6';for(let i=0;i<5;i++){const a=i*1.257+q.x*.01,d=q.r*.45;circ(c,q.x+Math.cos(a)*d,q.y+Math.sin(a)*d*.6,q.r*.55);c.fill()}c.fillStyle='#e8ecf5';circ(c,q.x,q.y,q.r*.5);c.fill()}c.globalAlpha=1;
+      for(const q of SL.a)if(q.on&&inV(q.x,q.y,q.r||q.len)){if(q.whip){const a=q.t/.2,ux=Math.cos(q.a),uy=Math.sin(q.a);c.globalAlpha=a;c.strokeStyle='#a8642f';c.lineWidth=6;c.beginPath();c.moveTo(q.x,q.y);for(let i=1;i<=8;i++){const d=q.len*i/8,wv=Math.sin(i*1.4+a*6)*10*(1-i/9);c.lineTo(q.x+ux*d-uy*wv,q.y+uy*d+ux*wv)}c.stroke();c.strokeStyle='#fff3c4';c.lineWidth=2;c.stroke()}
+        else{const a=q.t/.18;c.globalAlpha=a;c.strokeStyle='#fff';c.lineWidth=12*a+3;c.beginPath();c.arc(q.x,q.y,q.r*.75,q.a-.95,q.a+.95);c.stroke();c.strokeStyle='rgba(160,210,255,.9)';c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,q.r*.95,q.a-.8,q.a+.8);c.stroke()}}c.globalAlpha=1;
       for(const q of P.a)if(q.on&&inV(q.x,q.y,10)){c.globalAlpha=Math.max(0,1-q.t/q.life);c.fillStyle=q.col;circ(c,q.x,q.y,q.r*(1-q.t/q.life*.5));c.fill()}c.globalAlpha=1;
       for(const b of B.a)if(b.on&&inV(b.x,b.y,b.r)){const a=b.t/.45;c.globalAlpha=Math.max(0,1-a);if(b.ring){c.strokeStyle=b.col;c.lineWidth=6;circ(c,b.x,b.y,b.r*(.25+.75*a));c.stroke()}else{c.fillStyle='#fff3c4';circ(c,b.x,b.y,b.r*(.35+.4*a));c.fill();c.strokeStyle=b.col;c.lineWidth=10*(1-a)+2;circ(c,b.x,b.y,b.r*(.45+.55*Math.sqrt(a)));c.stroke()}}c.globalAlpha=1;
       if(bank&&bank.digits)for(const n of N.a)if(n.on&&inV(n.x,n.y,30)){const set=bank.digits[n.col]||bank.digits.white;c.globalAlpha=Math.max(0,1-n.t/.7);let tw=0;for(const ch of n.txt){const g=set[ch];if(g)tw+=g.w}let x=n.x-tw/2;for(const ch of n.txt){const g=set[ch];if(!g)continue;c.drawImage(g.img,x-2,n.y-g.h/2,g.full,g.h);x+=g.w}c.globalAlpha=1}
