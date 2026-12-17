@@ -9,4 +9,5 @@ test('spawn: chefão sai uma vez aos 540', () => { const w = fakeWorld(1); w.t =
 test('spawn: mini-chefes aos 180 e 360', () => { const w = fakeWorld(1); w.t = 180.05; spawning(w, 0.01); ok(w.enemies.some(e=>e.type==='gosmonaGigante')); w.t = 360.05; spawning(w, 0.01); ok(w.enemies.some(e=>e.type==='touroGigante')) })
 test('spawn: chefe ignora o teto', () => { const w = fakeWorld(1); for (let i=0;i<500;i++) spawnEnemy(w,'gosma',100,100); ok(spawnEnemy(w,'rei',200,200)) })
 test('spawn: nasce dentro do mapa', () => { const w = fakeWorld(1); w.players[0].x = 10; w.players[0].y = 10; for (let i=0;i<50;i++){ const e = spawnEnemy(w,'gosma'); ok(e.x>=0&&e.y>=0&&e.x<=4800&&e.y<=4800) } })
-test('spawn: no máximo 20 comuns por passo', () => { const w = fakeWorld(1); w.t = 400; spawning(w, 5); ok(w.enemies.filter(e=>!['gosmonaGigante','touroGigante','ouro'].includes(e.type)).length <= 20) })
+test('spawn: no máximo 20 comuns por passo', () => { const w = fakeWorld(1); w.marks.start = 1; w.t = 400; spawning(w, 5); ok(w.enemies.filter(e=>!['gosmonaGigante','touroGigante','ouro'].includes(e.type)).length <= 20) })
+test('spawn: primeira leva de 6 gosmas perto no começo', () => { const w = fakeWorld(1); spawning(w, 0.01); ok(w.enemies.filter(e=>e.type==='gosma').length >= 6) })

@@ -1,6 +1,6 @@
 import {ENEMIES} from '../data/enemies.js';
 import {clamp,rand,d2} from '../core/math.js';
-export const MAX_ENEMIES=500,RING=760;
+export const MAX_ENEMIES=500,RING=680;
 const alive=w=>w.players.filter(p=>p.connected!==false&&!p.down);
 const count=w=>Math.max(1,w.players.filter(p=>p.connected!==false).length);
 export function scale(w){
@@ -29,6 +29,7 @@ export function spawnEnemy(w,type,x,y){
 function typeAt(w){const t=w.t;let tot=0;for(const q of w.map.pool)if(t>=q[1])tot+=q[2];let r=Math.random()*tot;for(const q of w.map.pool)if(t>=q[1]){r-=q[2];if(r<=0)return q[0]}return w.map.pool[0][0]}
 export function spawning(w,dt){
   const sc=scale(w);
+  if(!w.marks.start){w.marks.start=1;for(const p of alive(w))for(let i=0;i<6;i++){const a=i*1.047+Math.random()*.5;spawnEnemy(w,'gosma',p.x+Math.cos(a)*430,p.y+Math.sin(a)*430)}}
   w.spawnAcc+=(1+w.t*.03)*sc.spawn*dt;
   let made=0;
   while(w.spawnAcc>=1&&made<20){w.spawnAcc--;made++;spawnEnemy(w,typeAt(w))}
