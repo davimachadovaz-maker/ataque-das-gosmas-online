@@ -48,7 +48,7 @@ function slime(c,r,T,flash){
   }
 }
 export function enemySpriteFor(T){
-  const r=T.r,wing=T.look==='bat'?1.4:T.look==='scorp'||T.look==='devil'?.5:0,w=r*(3.6+wing*2)+12,top=r*2.2+8,h=top+r*.55+6;
+  const r=T.r,wing=T.look==='bat'||T.wings?1.4:T.look==='scorp'||T.look==='devil'?.5:0,w=r*(3.6+wing*2)+12,top=r*2.2+8,h=top+r*.55+6;
   const mk=fl=>{const [cv,c]=canvas(w,h);c.translate(w/2,top);slime(c,r,T,fl);return cv};
   return {img:mk(false),flash:mk(true),ax:w/2,ay:top,w,h,r};
 }
@@ -56,7 +56,7 @@ const enemySprite=type=>enemySpriteFor(ENEMIES[type]);
 // Enfeites dos monstros dos mapas 2 a 5: atrás do corpo, dentro do corpo (recortado) e na frente.
 const tri=(c,a,b,d)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.closePath()};
 const LOOK_BACK={
-  bat(c,r){c.fillStyle='#3e2f6b';c.lineWidth=Math.max(2,r*.1);for(const k of [-1,1]){c.beginPath();c.moveTo(k*r*.7,-r*.95);c.lineTo(k*r*2.3,-r*1.45);c.lineTo(k*r*2.05,-r*.75);c.lineTo(k*r*1.7,-r*.95);c.lineTo(k*r*1.45,-r*.4);c.lineTo(k*r*1.1,-r*.65);c.lineTo(k*r*.8,-r*.25);c.closePath();c.fill();c.stroke()}},
+  bat(c,r,col){c.fillStyle=typeof col==='string'?col:'#3e2f6b';c.lineWidth=Math.max(2,r*.1);for(const k of [-1,1]){c.beginPath();c.moveTo(k*r*.7,-r*.95);c.lineTo(k*r*2.3,-r*1.45);c.lineTo(k*r*2.05,-r*.75);c.lineTo(k*r*1.7,-r*.95);c.lineTo(k*r*1.45,-r*.4);c.lineTo(k*r*1.1,-r*.65);c.lineTo(k*r*.8,-r*.25);c.closePath();c.fill();c.stroke()}},
   scorp(c,r,T){c.strokeStyle=INK;c.lineWidth=Math.max(2,r*.1);c.fillStyle=T.col;for(let i=0;i<4;i++){circ(c,r*(.9+i*.18),-r*(.5+i*.32),r*(.26-i*.02));c.fill();c.stroke()}tri(c,[r*1.45,-r*1.55],[r*1.2,-r*1.95],[r*1.05,-r*1.5]);c.fillStyle='#3a2a20';c.fill();c.stroke()},
   devil(c,r){c.strokeStyle=INK;c.lineWidth=Math.max(2,r*.12);c.beginPath();c.moveTo(r*.8,-r*.2);c.quadraticCurveTo(r*1.6,-r*.1,r*1.5,-r*.9);c.stroke();tri(c,[r*1.5,-r*1.25],[r*1.3,-r*.8],[r*1.75,-r*.85]);c.fillStyle='#e8343c';c.fill();c.stroke()},
   yeti(c,r,T){c.fillStyle=T.col;c.strokeStyle=INK;c.lineWidth=Math.max(2,r*.08);c.beginPath();for(let i=0;i<=14;i++){const a=Math.PI+i/14*Math.PI,R=r*(i%2?1.28:1.12);c.lineTo(Math.cos(a)*R,-r*.6+Math.sin(a)*R*.95)}c.closePath();c.fill();c.stroke()}
