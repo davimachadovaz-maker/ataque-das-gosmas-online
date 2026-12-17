@@ -10,7 +10,7 @@ export function hit(w,e,dmg,kx=0,ky=0,silent=false){
   if(e.hp<=0)kill(w,e);
 }
 export function kill(w,e){
-  if(e.dead)return;e.dead=true;w.kills++;const T=ENEMIES[e.type],K=T.k;
+  if(e.dead)return;e.dead=true;const T=ENEMIES[e.type],K=T.k;if(K!=='gold')w.kills++;
   const luck=Math.max(0,...w.players.map(p=>p.powers.sorte||0));
   w.events.push({k:'kill',x:e.x,y:e.y,type:e.type,elite:e.elite,r:e.r});
   if(T.split)for(let i=0;i<2;i++)spawnEnemy(w,'mini',e.x+rand(-14,14),e.y+rand(-14,14));

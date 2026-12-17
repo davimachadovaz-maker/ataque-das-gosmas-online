@@ -3,7 +3,7 @@ import {Grid} from '../core/grid.js';
 import {removeDead} from '../core/pool.js';
 import {d2} from '../core/math.js';
 import {makePlayer,updatePlayers,updateRevive} from './players.js';
-import {spawning} from './spawn.js';
+import {spawning,goalOf} from './spawn.js';
 import {updateEnemies} from './enemies.js';
 import {updatePowers} from './powers/index.js';
 import {hit,hurtPlayer,boom} from './combat.js';
@@ -60,6 +60,6 @@ export function step(w,inputs,dt){
   shots(w,dt);zones(w,dt);
   if(w.mode==='play'||w.mode==='level')pickups(w,dt);
   removeDead(w.enemies);removeDead(w.shots);removeDead(w.ebullets);removeDead(w.gems);removeDead(w.items);removeDead(w.zones);
-  if(w.bossDown){w.mode='won';w.events.push({k:'won'})}
+  if(w.bossDown&&w.kills>=goalOf(w)){w.mode='won';w.events.push({k:'won'})}
   else if(w.players.filter(p=>p.connected).every(p=>p.down)){w.mode='lost';w.events.push({k:'lost'})}
 }
