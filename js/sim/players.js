@@ -12,7 +12,7 @@ export function updatePlayers(w,inputs,dt){
   const S=w.map.size;
   for(const p of w.players){
     if(!p.connected)continue;
-    p.inv=Math.max(0,p.inv-dt);p.specialCd=Math.max(0,p.specialCd-dt);p.buff=Math.max(0,(p.buff||0)-dt);
+    p.inv=Math.max(0,p.inv-dt);p.specialCd=Math.max(0,p.specialCd-dt);p.buff=Math.max(0,(p.buff||0)-dt);p.chill=Math.max(0,(p.chill||0)-dt);
     if(p.down){p.moving=false;p.spin=0;continue}
     const inp=inputs[p.id]||{mx:0,my:0};
     let mx=+inp.mx||0,my=+inp.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}

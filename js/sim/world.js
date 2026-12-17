@@ -34,6 +34,7 @@ function shots(w,dt){
 const near2=[];
 function zones(w,dt){
   for(const z of w.zones){z.t-=dt;
+    if(z.k==='gas'||z.k==='fire'){for(const p of w.players)if(!p.down&&p.connected&&d2(z.x,z.y,p.x,p.y-18)<(z.r+10)*(z.r+10))hurtPlayer(w,p,z.dmg);if(z.t<=0)z.dead=true;continue}
     if(z.k==='cloud'){w.grid.query(z.x,z.y,z.r+40,near2);for(const e of near2){if(e.dead||ENEMIES[e.type].boss)continue;if(d2(e.x,e.y,z.x,z.y)<z.r*z.r){e.slow=Math.max(e.slow,.3);e.lost=Math.max(e.lost||0,.3)}}if(z.t<=0)z.dead=true;continue}
     if(z.t>0)continue;z.dead=true;
     if(z.k==='slam'){w.events.push({k:'boom',x:z.x,y:z.y,r:z.r,col:'#ff9f1c'});for(const p of w.players)if(!p.down&&d2(z.x,z.y,p.x,p.y-18)<z.r*z.r)hurtPlayer(w,p,z.dmg)}

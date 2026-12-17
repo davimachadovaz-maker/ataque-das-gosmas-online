@@ -27,7 +27,7 @@ export function spawnEnemy(w,type,x,y){
   if(live>=MAX_ENEMIES&&!T.boss&&!T.mini&&K!=='gold'){makeElite(w,x,y);return null}
   const sc=scale(w),hm=T.boss||T.mini?sc.boss:sc.hp,hp=T.hp*hm;
   const e={id:w.nextId++,type,x,y,px:x,py:y,r:T.r,hp,max:hp,spd:T.spd*rand(.9,1.1),dmg:T.dmg*w.map.mult.dmg,xp:T.xp,flash:0,ph:Math.random()*6.28,ot:0,slow:0,frozen:0,at:0,
-    cd:K==='spit'?rand(1,2.5):K==='charge'?rand(.5,1.5):K==='heal'?2:2.5,cd2:4,cd3:7,t:rand(0,2),st:0,tm:0,ch:0,fuse:0,side:Math.random()<.5?-1:1,life:15,dx:0,dy:0,hide:0,elite:false,phase:1,dead:false};
+    cd:K==='spit'?rand(1,2.5):K==='charge'?rand(.5,1.5):K==='heal'?2:K==='worm'?rand(.3,.8):K==='lava'||K==='slam'?rand(.5,1.5):2.5,cd2:4,cd3:7,t:rand(0,2),st:0,tm:0,ch:0,fuse:0,side:Math.random()<.5?-1:1,life:15,dx:0,dy:0,hide:0,elite:false,phase:1,dead:false};
   w.enemies.push(e);
   if(!w.seen)w.seen={};
   if(!w.seen[type]){w.seen[type]=1;w.events.push({k:'intro',type})}
