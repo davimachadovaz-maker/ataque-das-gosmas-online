@@ -1,16 +1,21 @@
 import {ENEMIES} from '../data/enemies.js';
 import {clamp,rand,d2} from '../core/math.js';
-import {hurtPlayer,boom} from './combat.js';
+import {hurtPlayer,boom,hit} from './combat.js';
 import {king,splitBoss} from './bosses.js';
 const near=[];
 function target(w,x,y){let b=null,bd=Infinity;for(const p of w.players){if(p.down||!p.connected)continue;const q=d2(x,y,p.x,p.y-18);if(q<bd){bd=q;b=p}}return b}
 export function updateEnemies(w,dt){
-  const S=w.map.size,G=w.grid;
+  const S=w.map.size,G=w.grid;let bears=null;
+  for(const q of w.pets)if(q.kind==='urso')(bears||(bears=[])).push(q);
   for(const e of w.enemies){
     if(e.dead)continue;const T=ENEMIES[e.type],K=T.k;
     e.flash=Math.max(0,e.flash-dt);e.ot=Math.max(0,e.ot-dt);e.slow=Math.max(0,e.slow-dt);e.t+=dt;
+    if(e.poison>0){e.poison-=dt;hit(w,e,e.pdps*dt,0,0,true);e.pt=(e.pt||0)+dt;if(e.pt>.5&&!e.dead){e.pt=0;w.events.push({k:'hit',x:e.x,y:e.y-e.r,n:Math.round(e.pdps*.5),col:1})}if(e.dead)continue}
     const p=target(w,e.x,e.y);
-    const tx=p?p.x:S/2,ty=p?p.y-18:S/2,dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+    let tx=p?p.x:S/2,ty=p?p.y-18:S/2;
+    if(bears&&!T.boss){let bd=Infinity;const pd=p?d2(e.x,e.y,tx,ty):Infinity;for(const b of bears){const q=d2(e.x,e.y,b.x,b.y);if(q<b.taunt*b.taunt&&q<bd&&q<pd){bd=q;tx=b.x;ty=b.y}}}
+    if(e.lost>0){e.lost-=dt;tx=e.x+Math.cos(e.ph+e.t*1.3)*100;ty=e.y+Math.sin(e.ph+e.t*1.3)*100}
+    const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
     if(e.frozen>0){e.frozen-=dt;continue}
     const sp=e.spd*(e.slow>0?.5:1);
     let vx=ux*sp,vy=uy*sp,cdmg=e.dmg;
