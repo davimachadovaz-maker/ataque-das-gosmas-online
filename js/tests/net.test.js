@@ -46,3 +46,27 @@ test('espelho: cria, move e remove monstros', () => {
 })
 test('espelho: previsão anda o próprio jogador', () => { const m = createMirror(map, defs); applySnapshot(m, snapWith([]), 'p1'); predict(m, 'p1', {mx:1,my:0}, 0.5); near(m.players[0].x, 205, .01) })
 test('espelho: erro grande pula para a posição certa', () => { const m = createMirror(map, defs); applySnapshot(m, snapWith([]), 'p1'); m.players[0].x = 900; reconcile(m, 'p1', 100, 100); eq(m.players[0].x, 100) })
+import {MAPS} from '../data/maps.js';
+test('protocol v2: classes novas, bichos e meta', () => {
+  const {w,p} = sample(); p.buff = 2; p.spin = 1.5;
+  w.shots.push({kind:'sword',x:p.x+20,y:p.y-30,vx:-300,vy:40,dead:false},{kind:'beast',x:p.x-40,y:p.y,vx:560,vy:0,dead:false},{kind:'shuriken',x:p.x,y:p.y,vx:700,vy:0,dead:false});
+  w.pets.push({id:7,kind:'urso',owner:'p1',x:p.x+60,y:p.y+10,face:-1},{id:8,kind:'lobo',owner:'p1',x:p.x+5000,y:p.y,face:1});
+  const ev = [{k:'slash',x:p.x,y:p.y,a:1.25,r:105},{k:'whip',x:p.x,y:p.y,a:-2,len:220},{k:'smoke',x:p.x,y:p.y,r:150,t:3}];
+  const s = decodeSnapshot(encodeSnapshot(w,'p1',ev), ['p1','p2']);
+  ok(s, 'decodificou'); eq(s.goal, 4000);
+  ok(s.players[0].buff); ok(s.players[0].spin);
+  eq(s.shots.map(q=>q.kind).sort(), ['beast','bolt','shuriken','sword']);
+  eq(s.pets.length, 1); eq([s.pets[0].id, s.pets[0].kind, s.pets[0].face], [7,'urso',-1]);
+  const sl = s.events.find(e=>e.k==='slash'); near(sl.a, 1.25, .01); eq(sl.r, 105);
+  const wh = s.events.find(e=>e.k==='whip'); near(wh.a, -2, .01); eq(wh.len, 220);
+  const sm = s.events.find(e=>e.k==='smoke'); eq(sm.r, 150); near(sm.t, 3, .05);
+})
+test('protocol v2: retrato da versão 1 é recusado', () => { const {w} = sample(); const b = encodeSnapshot(w,'p1',[]); new Uint8Array(b)[0] = 1; eq(decodeSnapshot(b,['p1','p2']), null) })
+test('espelho: copia bichos, meta e estado do jogador', () => {
+  const {w,p} = sample(); p.buff = 1; w.pets.push({id:3,kind:'lobo',owner:'p1',x:p.x+40,y:p.y,face:1});
+  const m = createMirror(MAPS[0], [{id:'p1',cls:'mago'},{id:'p2',cls:'ninja'}]);
+  applySnapshot(m, decodeSnapshot(encodeSnapshot(w,'p1',[]),['p1','p2']), 'p1');
+  eq(m.goal, 4000); eq(m.pets.length, 1); eq(m.pets[0].kind, 'lobo'); ok(m.players[0].buff > 0); eq(m.players[1].cls, 'ninja');
+  w.pets[0].x += 30; applySnapshot(m, decodeSnapshot(encodeSnapshot(w,'p1',[]),['p1','p2']), 'p1'); near(m.pets[0].px, p.x+40, .2); near(m.pets[0].x, p.x+70, .2);
+})
+test('espelho: classe inválida vira mago', () => { const m = createMirror(MAPS[0], [{id:'p1',cls:'__proto__'},{id:'p2',cls:'toString'}]); eq(m.players.map(p=>p.cls), ['mago','mago']) })

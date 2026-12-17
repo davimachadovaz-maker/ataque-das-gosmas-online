@@ -1,7 +1,7 @@
 // Anfitrião: dono da simulação. Recebe entradas, roda o step e manda retratos (20/s) e eventos raros.
 import {createWorld,step} from '../sim/world.js';
 import {choosePower} from '../sim/levelup.js';
-import {CLASSES} from '../data/classes.js';
+import {cleanCls} from '../data/classes.js';
 import {encodeSnapshot} from './protocol.js';
 export const MAX_PLAYERS=4,SNAP_DT=.05;
 const RARE=new Set(['level','intro','boss','phase','toast','won','lost','picked','revived','down','left']);
@@ -10,7 +10,7 @@ export function cleanName(n,fb='Amigo'){const s=typeof n==='string'?n.replace(/[
 export function cleanLook(l){if(!isObj(l))return null;const o={};let k=0;for(const [a,b] of Object.entries(l)){if(k>=8)break;if(typeof a==='string'&&a.length<=12&&typeof b==='string'&&/^#[0-9a-f]{6}$/i.test(b)){o[a]=b;k++}}return k?o:null}
 export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
   const conns=[];let world=null,snapAcc=0,paused=false,nextN=2;
-  const self={id:me,name:cleanName(save.name,'Anfitrião'),cls:save.cls in CLASSES?save.cls:'mago',look:cleanLook(save.look)};
+  const self={id:me,name:cleanName(save.name,'Anfitrião'),cls:cleanCls(save.cls),look:cleanLook(save.look)};
   const lobby=()=>[{id:self.id,name:self.name,cls:self.cls,host:true},...conns.filter(c=>c.id).map(c=>({id:c.id,name:c.name,cls:c.cls}))];
   const sendAll=msg=>{for(const c of conns)if(c.id)c.t.send('r',msg)};
   const pushLobby=()=>{const l=lobby();sendAll({t:'lobby',players:l});onLobby(l)};
@@ -27,8 +27,9 @@ export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
     if(m.t==='hello'&&!c.id){
       if(world){c.t.send('r',{t:'busy'});c.t.close();return}
       if(conns.filter(x=>x.id).length>=MAX_PLAYERS-1){c.t.send('r',{t:'full'});c.t.close();return}
-      c.id='p'+(nextN++);c.name=cleanName(m.name);c.cls=m.cls in CLASSES?m.cls:'mago';c.look=cleanLook(m.look);
+      c.id='p'+(nextN++);c.name=cleanName(m.name);c.cls=cleanCls(m.cls);c.look=cleanLook(m.look);
       c.t.send('r',{t:'welcome',id:c.id});pushLobby();return}
+    if(m.t==='cls'&&c.id&&!world){c.cls=cleanCls(m.cls);pushLobby();return}
     if(!c.id||!world)return;
     if(m.t==='pick'){const i=m.i;if(!Number.isInteger(i)||i<0||i>2)return;const n=world.events.length;
       if(choosePower(world,c.id,i))route(world.events.slice(n))}
@@ -67,6 +68,7 @@ export function createHost({me='p1',save,onLobby=()=>{},onEvent=()=>{}}){
     },
     pick(i){if(!world)return false;const n=world.events.length;const ok=choosePower(world,self.id,i);if(ok)route(world.events.slice(n));return ok},
     backToLobby(){world=null;paused=false;for(const c of conns){c.started=false;c.buf.length=0;c.input.mx=c.input.my=0}pushLobby()},
+    setClass(cls){if(world)return false;self.cls=cleanCls(cls);pushLobby();return true},
     setPause(b){paused=!!b;sendAll({t:'pause',on:paused})},
     count(){return 1+conns.filter(c=>c.id).length},
     close(){sendAll({t:'bye'});for(const c of [...conns])c.t.close();conns.length=0},

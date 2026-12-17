@@ -47,3 +47,8 @@ test('sessão: aviso de nível leva os níveis atuais dos poderes', () => {
   w.gems.push({x:p.x, y:p.y-14, v:9, a:0}); ticks(host, 1);
   const ev = guests[0].events.find(e=>e.k==='level'); eq(ev.lv.length, ev.choices.length); eq(typeof ev.t, 'number');
 })
+test('sessão: convidado troca de classe no saguão', () => { const {host,guests} = room(1); guests[0].c.setClass('ninja'); eq(host.lobby()[1].cls, 'ninja'); eq(guests[0].lobby[1].cls, 'ninja') })
+test('sessão: anfitrião troca de classe no saguão', () => { const {host,guests} = room(1); host.setClass('domador'); eq(host.lobby()[0].cls, 'domador'); eq(guests[0].lobby[0].cls, 'domador'); host.start('campina'); eq(host.world.players[0].cls, 'domador') })
+test('sessão: classe inválida vira mago', () => { const {host,guests} = room(1); for (const c of ['__proto__','constructor',42,'x'.repeat(5000),null]) { guests[0].t.send('r',{t:'cls',cls:c}); eq(host.lobby()[1].cls, 'mago', String(c).slice(0,12)) } })
+test('sessão: troca de classe depois de começar é ignorada', () => { const {host,guests} = room(1); guests[0].c.setClass('ninja'); host.start('campina'); guests[0].c.setClass('domador'); eq(host.lobby()[1].cls, 'ninja'); eq(host.world.players[1].cls, 'ninja') })
+test('sessão: partida usa a classe escolhida de cada um', () => { const {host,guests} = room(1); guests[0].c.setClass('espadachim'); host.start('campina'); eq(guests[0].start.m.players[1].cls, 'espadachim'); eq(host.world.players[1].powers, {corte:1}) })
