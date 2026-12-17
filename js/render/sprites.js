@@ -50,28 +50,101 @@ function enemySprite(type){
   return {img:mk(false),flash:mk(true),ax:w/2,ay:top,w,h,r};
 }
 
-// Mago (portado do jogo anterior), virado para a direita, origem nos pés.
+// Heróis virados para a direita, origem nos pés. Cada classe tem cores e chapéu próprios.
 export const DEFAULT_LOOK={skin:'#ffd9b0',main:'#3d6bff',second:'#6c4bd8',hat:0};
-export function buildPlayerSprite(cls,look){
-  const L={...DEFAULT_LOOK,...(look||{})},w=70,top=96,h=top+10,[cv,c]=canvas(w,h);c.translate(w/2,top);const f=1;
-  c.lineWidth=2.5;c.strokeStyle=INK;c.lineJoin='round';c.lineCap='round';
+export const CLASS_LOOK={mago:{main:'#3d6bff',second:'#6c4bd8'},espadachim:{main:'#e0483e',second:'#ffd23f'},ninja:{main:'#3a3f66',second:'#ff4d5e'},domador:{main:'#4f9e4f',second:'#a8642f'}};
+function body(c,L,belt){
   c.fillStyle='rgba(20,50,20,.28)';ell(c,0,0,20,6);c.fill();
   c.fillStyle=INK;ell(c,-6,-2,5,3);c.fill();ell(c,6,-2,5,3);c.fill();
   c.beginPath();c.moveTo(-10,-34);c.lineTo(10,-34);c.quadraticCurveTo(16,-14,17,-3);c.quadraticCurveTo(0,1,-17,-3);c.quadraticCurveTo(-16,-14,-10,-34);c.closePath();
-  c.fillStyle=L.main;c.fill();c.save();c.clip();c.fillStyle='rgba(0,0,40,.22)';c.fillRect(-20,-36,14,40);c.fillStyle='#ffd23f';c.fillRect(-20,-9,40,4);c.restore();c.stroke();
-  c.fillStyle=L.skin;circ(c,0,-43,11);c.fill();c.stroke();
-  c.fillStyle=INK;circ(c,f*3-4,-46,1.9);c.fill();circ(c,f*3+4,-46,1.9);c.fill();
-  c.fillStyle='#fff';c.beginPath();c.moveTo(-9,-40);c.quadraticCurveTo(0,-36,9,-40);c.quadraticCurveTo(7,-27,f*2,-21);c.quadraticCurveTo(-7,-27,-9,-40);c.closePath();c.fill();c.stroke();
-  c.fillStyle='#ffb48a';circ(c,f*4,-41,2.8);c.fill();
+  c.fillStyle=L.main;c.fill();c.save();c.clip();c.fillStyle='rgba(0,0,40,.22)';c.fillRect(-20,-36,14,40);c.fillStyle=belt;c.fillRect(-20,-9,40,4);c.restore();c.stroke();
+}
+function head(c,L){c.fillStyle=L.skin;circ(c,0,-43,11);c.fill();c.stroke();c.fillStyle=INK;circ(c,-1,-46,1.9);c.fill();circ(c,7,-46,1.9);c.fill()}
+function hand(c,L,x,y){c.fillStyle=L.skin;c.strokeStyle=INK;c.lineWidth=2.5;circ(c,x,y,4);c.fill();c.stroke()}
+function drawMago(c,L){
+  body(c,L,'#ffd23f');head(c,L);
+  c.fillStyle='#fff';c.beginPath();c.moveTo(-9,-40);c.quadraticCurveTo(0,-36,9,-40);c.quadraticCurveTo(7,-27,2,-21);c.quadraticCurveTo(-7,-27,-9,-40);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#ffb48a';circ(c,4,-41,2.8);c.fill();
   c.fillStyle=L.second;ell(c,0,-52,19,5);c.fill();c.stroke();
-  c.beginPath();c.moveTo(-12,-53);c.quadraticCurveTo(-5,-72,-f*15,-86);c.quadraticCurveTo(5,-72,12,-53);c.closePath();c.fill();c.stroke();
-  starP(c,f,-63,5,2.2,0);c.fillStyle='#ffd23f';c.fill();
-  const sx=f*17;c.strokeStyle='#8d5626';c.lineWidth=4;c.beginPath();c.moveTo(sx,-6);c.lineTo(sx+f*2,-52);c.stroke();
-  c.fillStyle='rgba(127,240,255,.35)';circ(c,sx+f*2,-56,10.5);c.fill();c.fillStyle='#bff8ff';circ(c,sx+f*2,-56,5.5);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
-  c.fillStyle=L.skin;circ(c,sx,-26,4);c.fill();c.stroke();
+  c.beginPath();c.moveTo(-12,-53);c.quadraticCurveTo(-5,-72,-15,-86);c.quadraticCurveTo(5,-72,12,-53);c.closePath();c.fill();c.stroke();
+  starP(c,1,-63,5,2.2,0);c.fillStyle='#ffd23f';c.fill();
+  c.strokeStyle='#8d5626';c.lineWidth=4;c.beginPath();c.moveTo(17,-6);c.lineTo(19,-52);c.stroke();
+  c.fillStyle='rgba(127,240,255,.35)';circ(c,19,-56,10.5);c.fill();c.fillStyle='#bff8ff';circ(c,19,-56,5.5);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+  hand(c,L,17,-26);
+}
+function drawEspadachim(c,L){
+  // espada atrás do braço
+  c.lineWidth=2.5;c.strokeStyle=INK;c.fillStyle='#e8ecf5';c.beginPath();c.moveTo(16,-30);c.lineTo(20,-30);c.lineTo(24,-74);c.lineTo(21,-80);c.lineTo(18,-74);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#ffd23f';c.fillRect(11,-33,15,5);c.strokeRect(11,-33,15,5);
+  body(c,L,'#8d5626');
+  c.fillStyle='#b4bec8';ell(c,0,-31,14,5);c.fill();c.stroke();
+  head(c,L);
+  // elmo com pluma
+  c.fillStyle='#c9d1dc';c.beginPath();c.moveTo(-12,-44);c.quadraticCurveTo(-12,-58,0,-58);c.quadraticCurveTo(12,-58,12,-44);c.lineTo(12,-47);c.lineTo(-12,-47);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#e8ecf5';c.fillRect(-12,-48,24,4);c.strokeRect(-12,-48,24,4);
+  c.fillStyle=L.second;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(-6,-72,-18,-70);c.quadraticCurveTo(-10,-64,-6,-57);c.closePath();c.fill();c.stroke();
+  hand(c,L,17,-30);
+}
+function drawNinja(c,L){
+  body(c,L,L.second);head(c,L);
+  // máscara e faixa
+  c.fillStyle=L.main;c.beginPath();c.moveTo(-11,-42);c.quadraticCurveTo(0,-39,11,-42);c.quadraticCurveTo(10,-32,0,-31);c.quadraticCurveTo(-10,-32,-11,-42);c.closePath();c.fill();c.stroke();
+  c.fillStyle=L.main;c.beginPath();c.arc(0,-45,11.5,Math.PI*1.02,Math.PI*1.98);c.closePath();c.fill();c.stroke();
+  c.fillStyle=L.second;c.fillRect(-12,-51,24,4);c.strokeRect(-12,-51,24,4);
+  c.beginPath();c.moveTo(-11,-50);c.quadraticCurveTo(-20,-52,-26,-46);c.lineTo(-22,-44);c.quadraticCurveTo(-18,-48,-11,-47);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#fff';ell(c,-1,-46,2.6,2);c.fill();ell(c,7,-46,2.6,2);c.fill();c.fillStyle=INK;circ(c,0,-46,1.3);c.fill();circ(c,8,-46,1.3);c.fill();
+  // shuriken na mão
+  starP(c,19,-27,7,3,0);c.fillStyle='#b4bec8';c.fill();c.lineWidth=2;c.stroke();
+  hand(c,L,15,-24);
+}
+function drawDomador(c,L){
+  // chicote enrolado
+  c.strokeStyle='#6b3f1d';c.lineWidth=3;c.beginPath();c.ellipse(19,-14,6,8,0,0,7);c.stroke();c.beginPath();c.moveTo(19,-22);c.quadraticCurveTo(24,-30,18,-30);c.stroke();
+  c.strokeStyle=INK;c.lineWidth=2.5;
+  body(c,L,'#6b3f1d');
+  c.fillStyle='#e7c88a';c.beginPath();c.moveTo(-6,-34);c.lineTo(6,-34);c.lineTo(3,-18);c.lineTo(-3,-18);c.closePath();c.fill();c.stroke();
+  head(c,L);c.fillStyle='#ffb48a';circ(c,4,-40,2.8);c.fill();
+  // chapéu de explorador
+  c.fillStyle=L.second;ell(c,0,-51,20,5);c.fill();c.stroke();
+  c.beginPath();c.moveTo(-11,-52);c.quadraticCurveTo(-11,-66,0,-66);c.quadraticCurveTo(11,-66,11,-52);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#3a2a14';c.fillRect(-11,-56,22,4);
+  hand(c,L,17,-24);
+}
+const DRAW={mago:drawMago,espadachim:drawEspadachim,ninja:drawNinja,domador:drawDomador};
+export function buildPlayerSprite(cls,look){
+  const k=DRAW[cls]?cls:'mago',L={...DEFAULT_LOOK,...CLASS_LOOK[k],...(look||{})},w=70,top=96,h=top+10,[cv,c]=canvas(w,h);c.translate(w/2,top);
+  c.lineWidth=2.5;c.strokeStyle=INK;c.lineJoin='round';c.lineCap='round';DRAW[k](c,L);
   return {img:cv,ax:w/2,ay:top,w,h};
 }
-
+// Bichos do Domador (virados para a direita, origem nos pés; o falcão tem origem no centro).
+function petSprite(kind){
+  if(kind==='falcao'){const w=60,h=40,[cv,c]=canvas(w,h);c.translate(30,20);c.lineWidth=2.2;c.strokeStyle=INK;c.lineJoin='round';
+    c.fillStyle='#8d5626';c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-16,-16,-28,-10);c.quadraticCurveTo(-16,-4,-6,4);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(4,0);c.quadraticCurveTo(16,-16,28,-10);c.quadraticCurveTo(16,-4,6,4);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#c98b4a';ell(c,0,2,7,9);c.fill();c.stroke();c.fillStyle='#fff';circ(c,0,-8,5);c.fill();c.stroke();c.fillStyle='#ffd23f';c.beginPath();c.moveTo(3,-8);c.lineTo(9,-6);c.lineTo(3,-5);c.closePath();c.fill();c.stroke();c.fillStyle=INK;circ(c,1.5,-9,1.2);c.fill();
+    return {img:cv,ax:30,ay:20,w,h}}
+  const big=kind==='urso',s=big?1.5:1,w=64*s,h=46*s,[cv,c]=canvas(w,h);c.translate(w/2,h-4);c.scale(s,s);c.lineWidth=2.4/s*1.2;c.strokeStyle=INK;c.lineJoin='round';c.lineCap='round';
+  const col=big?'#8d5626':'#9aa3b5',light=big?'#c98b4a':'#dfe4ee';
+  c.fillStyle='rgba(20,50,20,.25)';ell(c,0,0,22,5);c.fill();
+  c.fillStyle=col;for(const x of [-12,-5,7,13]){c.fillRect(x-2.5,-10,5,10);c.strokeRect(x-2.5,-10,5,10)}
+  if(!big){c.beginPath();c.moveTo(-16,-16);c.quadraticCurveTo(-28,-22,-30,-30);c.quadraticCurveTo(-22,-20,-14,-12);c.closePath();c.fill();c.stroke()}
+  ell(c,0,-15,18,9);c.fill();c.stroke();
+  c.fillStyle=col;circ(c,17,-24,big?10:8);c.fill();c.stroke();
+  if(big){circ(c,12,-33,4);c.fill();c.stroke();circ(c,22,-33,4);c.fill();c.stroke()}
+  else{c.beginPath();c.moveTo(12,-29);c.lineTo(13,-38);c.lineTo(18,-31);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(18,-30);c.lineTo(22,-38);c.lineTo(24,-29);c.closePath();c.fill();c.stroke()}
+  c.fillStyle=light;ell(c,24,-21,6,4);c.fill();c.stroke();c.fillStyle=INK;circ(c,29,-22,1.8);c.fill();circ(c,19,-26,1.6);c.fill();
+  return {img:cv,ax:w/2,ay:h-4,w,h};
+}
+// Tiros novos, virados para a direita (o desenho gira conforme a direção).
+function shotSprite(kind){
+  const w=kind==='beast'?70:48,h=kind==='beast'?50:48,[cv,c]=canvas(w,h);c.translate(w/2,h/2);c.lineWidth=2.2;c.strokeStyle=INK;c.lineJoin='round';
+  if(kind==='shuriken'){starP(c,0,0,11,4,0);c.fillStyle='#c9d1dc';c.fill();c.stroke();c.fillStyle=INK;circ(c,0,0,2.2);c.fill()}
+  else if(kind==='kunai'){c.fillStyle='#c9d1dc';c.beginPath();c.moveTo(14,0);c.lineTo(2,-4);c.lineTo(2,4);c.closePath();c.fill();c.stroke();c.fillStyle='#3a3f66';c.fillRect(-10,-2,12,4);c.strokeRect(-10,-2,12,4);c.strokeStyle='#ff4d5e';c.beginPath();c.arc(-13,0,3,0,7);c.stroke()}
+  else if(kind==='sword'){c.fillStyle='#e8ecf5';c.beginPath();c.moveTo(18,0);c.lineTo(12,-3.5);c.lineTo(-6,-3.5);c.lineTo(-6,3.5);c.lineTo(12,3.5);c.closePath();c.fill();c.stroke();c.fillStyle='#ffd23f';c.fillRect(-9,-8,4,16);c.strokeRect(-9,-8,4,16);c.fillStyle='#8d5626';c.fillRect(-17,-2.5,8,5);c.strokeRect(-17,-2.5,8,5)}
+  else if(kind==='wave'){c.fillStyle='rgba(220,245,255,.9)';c.beginPath();c.arc(-8,0,20,-1.25,1.25);c.arc(-16,0,16,1.1,-1.1,true);c.closePath();c.fill();c.strokeStyle='#33d6ff';c.lineWidth=3;c.stroke()}
+  else if(kind==='beast'){c.scale(1.1,1.1);const p=petSprite('lobo');c.drawImage(p.img,-p.ax*.9,-p.ay*.6,p.w*.9,p.h*.9)}
+  return {img:cv,ax:w/2,ay:h/2,w,h};
+}
 function gemSprite(s,col){const w=s*2+6,h=s*2.6+6,[cv,c]=canvas(w,h);c.translate(w/2,h/2);c.beginPath();c.moveTo(0,-s*1.3);c.lineTo(s,0);c.lineTo(0,s*1.3);c.lineTo(-s,0);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=INK;c.lineJoin='round';c.stroke();c.fillStyle='rgba(255,255,255,.65)';c.beginPath();c.moveTo(0,-s*1.3);c.lineTo(-s,0);c.lineTo(0,-s*.2);c.closePath();c.fill();return {img:cv,ax:w/2,ay:h/2,w,h}}
 function itemSprite(k){const w=46,h=46,[cv,c]=canvas(w,h);c.translate(23,23);c.fillStyle='rgba(255,255,255,.35)';circ(c,0,0,20);c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.lineJoin='round';
   if(k==='heart'){heartP(c,0,2,26);c.fillStyle='#ff4d5e';c.fill();c.stroke()}
@@ -93,6 +166,8 @@ export function buildSprites(){
   return {enemy,
     gem:[gemSprite(6,'#33d6ff'),gemSprite(8,'#4ee08a'),gemSprite(11,'#ff4d5e')],
     item:{heart:itemSprite('heart'),magnet:itemSprite('magnet')},
+    pet:{lobo:petSprite('lobo'),urso:petSprite('urso'),falcao:petSprite('falcao')},
+    shot:Object.fromEntries(['shuriken','kunai','sword','wave','beast'].map(k=>[k,shotSprite(k)])),
     star:starSprite(),bolt:orbSprite('#e6fdff','#1aa6d6','rgba(127,240,255,.35)',6.5),ice:orbSprite('#dff7ff','#4aa8d8','rgba(160,230,255,.45)',9),
     ball(col,r){const k=col+r;let b=balls.get(k);if(!b){b=ballSprite(col,r);balls.set(k,b)}return b},
     digits:buildDigits()};

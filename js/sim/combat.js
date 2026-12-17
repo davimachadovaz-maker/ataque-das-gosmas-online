@@ -3,14 +3,14 @@ import {spawnEnemy} from './spawn.js';
 import {rand,d2} from '../core/math.js';
 import {mods} from './powers/general.js';
 export function gem(w,x,y,v){if(w.gems.length>400){w.gems[Math.floor(Math.random()*w.gems.length)].v+=v;return}w.gems.push({x,y,v,pull:0,sp:0,a:0,dead:false})}
-export function hit(w,e,dmg,kx=0,ky=0,silent=false){
+export function hit(w,e,dmg,kx=0,ky=0,silent=false,col=0){
   if(e.dead||e.hide)return;e.hp-=dmg;const T=ENEMIES[e.type];
   if(!T.boss&&!T.heavy&&!T.mini){e.x+=kx;e.y+=ky}
-  if(!silent){e.flash=.1;w.events.push({k:'hit',x:e.x,y:e.y-e.r,n:Math.round(dmg)})}
+  if(!silent){e.flash=.1;const ev={k:'hit',x:e.x,y:e.y-e.r,n:Math.round(dmg)};if(col)ev.col=col;w.events.push(ev)}
   if(e.hp<=0)kill(w,e);
 }
 export function kill(w,e){
-  if(e.dead)return;e.dead=true;w.kills++;const T=ENEMIES[e.type],K=T.k;
+  if(e.dead)return;e.dead=true;const T=ENEMIES[e.type],K=T.k;if(K!=='gold')w.kills++;
   const luck=Math.max(0,...w.players.map(p=>p.powers.sorte||0));
   w.events.push({k:'kill',x:e.x,y:e.y,type:e.type,elite:e.elite,r:e.r});
   if(T.split)for(let i=0;i<2;i++)spawnEnemy(w,'mini',e.x+rand(-14,14),e.y+rand(-14,14));

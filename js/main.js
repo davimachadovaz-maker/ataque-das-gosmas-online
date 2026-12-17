@@ -3,7 +3,8 @@ import {spawnEnemy} from './sim/spawn.js';
 import {choosePower} from './sim/levelup.js';
 import {POWERS,POTION} from './data/powers.js';
 import {ENEMIES,INTRO} from './data/enemies.js';
-import {CLASSES} from './data/classes.js';
+import {CLASSES,CLASS_IDS,cleanCls} from './data/classes.js';
+import {goalOf} from './sim/spawn.js';
 import {buildSprites,buildPlayerSprite,buildDigits,INK} from './render/sprites.js';
 import {createGround} from './render/ground.js';
 import {createFx} from './render/fx.js';
@@ -23,7 +24,7 @@ import {normCode} from './net/codes.js';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W=0,H=0,DPR=1,Z=1,RES=1,save=loadSave(),bank=buildSprites(),ground=null,fx=createFx(),hud=createHud(),input=createInput(cv,$('bSpecial'));
+let W=0,H=0,DPR=1,Z=1,RES=1,save=loadSave();save.cls=cleanCls(save.cls);let bank=buildSprites(),ground=null,fx=createFx(),hud=createHud(),input=createInput(cv,$('bSpecial'));
 let world=null,mode='menu',me='p1',acc=0,last=performance.now(),lvlAt=0,sprites={},overTimer=0;
 // net: null (sozinho) | {kind:'host',sess,peer,code} | {kind:'guest',cl,peer,code}
 let net=null,lastSnapAt=0,specialHold=0,levelInfo=null,myPowers={},picked=false;
@@ -50,7 +51,7 @@ function newWorld(demo){
 function bestLine(){const m=save.maps.campina;$('mBest').textContent=m?`Seu recorde na Campina: nível ${m.bestLvl}, ${fmtTime(m.bestTime)} de pé${m.clears?`, venceu ${m.clears}×`:''}.`:'Ainda sem recorde. Bora estrear?'}
 let roomSeq=0;
 function toMenu(msg){
-  roomSeq++;leaveNet();$('bResume').hidden=false;$('bRestart').hidden=false;$('bQuit').textContent='Menu';$('pMsg').textContent='Os monstros estão congelados esperando você.';newWorld(true);for(let i=0;i<10;i++)spawnEnemy(world,pick(['gosma','gosma','rapida','grande','cusp','touro','cura']));
+  roomSeq++;leaveNet();$('bResume').hidden=false;$('bRestart').hidden=false;$('bQuit').textContent='Menu';$('pMsg').textContent='Os monstros estão congelados esperando você.';newWorld(true);demoFill();renderClsPick($('mCls'),save.cls,pickClass);
   bestLine();setMode('menu');$('bPlay').focus();if(typeof msg==='string')toast(msg);
 }
 function start(){initAudio();if(net&&net.kind==='host')return hostToLobby();newWorld(false);setMode('play');last=performance.now()}
@@ -66,6 +67,22 @@ function showPause(on){
   else if(mode==='pause'){setMode(pausedFrom==='level'&&world.mode==='level'?'level':'play');last=performance.now()}
 }
 let pausedFrom='play';
+
+// ---------- escolha de classe ----------
+const CLS_TIP={mago:'magia de longe',espadachim:'forte de perto',ninja:'rápido',domador:'luta com bichos'};
+function renderClsPick(el,current,onPick){
+  el.textContent='';
+  for(const id of CLASS_IDS){const b=document.createElement('button'),ic=document.createElement('span'),n=document.createElement('b'),s=document.createElement('small');
+    b.type='button';b.setAttribute('aria-pressed',String(id===current));ic.innerHTML=ICON[CLASSES[id].auto]||'';n.textContent=CLASSES[id].n;s.textContent=CLS_TIP[id];b.append(ic,n,s);
+    b.addEventListener('click',()=>onPick(id));el.append(b)}
+}
+function pickClass(id){
+  id=cleanCls(id);if(id!==save.cls){if(Object.values(CLASSES).some(c=>c.n===save.name)){save.name=CLASSES[id].n;$('mName').value=save.name}save.cls=id;writeSave(save)}
+  if(net&&mode==='lobby'){if(net.kind==='host')net.sess.setClass(id);else net.cl.setClass(id)}
+  renderClsPick($('mCls'),save.cls,pickClass);renderClsPick($('lCls'),save.cls,pickClass);
+  if(mode==='menu'){newWorld(true);demoFill()}
+}
+function demoFill(){for(let i=0;i<10;i++)spawnEnemy(world,pick(['gosma','gosma','rapida','grande','cusp','touro','cura']))}
 
 // ---------- subir de nível ----------
 function openLevelUI(ch,lvls,lvl,pending){
@@ -96,8 +113,9 @@ function gameOver(won){
   const team=net&&world.players.length>1;
   $('oTitle').textContent=won?'Vitória!':rec?'Novo recorde no mapa!':'Fim de jogo!';
   $('oTime').textContent=fmtTime(sec);$('oKills').textContent=world.kills;$('oLvl').textContent=world.lvl;$('oBest').textContent='Nv '+save.maps.campina.bestLvl;
-  $('oMsg').textContent=won?(team?'Vocês derrotaram o Rei Gosma e venceram a Campina juntos!':'Você derrotou o Rei Gosma e venceu a Campina! O próximo mapa chega na próxima versão.'):
-    world.t>=540?'Chegaram ao Rei Gosma! Na próxima ele cai.':world.bossKills?`Derrotaram ${world.bossKills} mini-chefe${world.bossKills>1?'s':''}! O Rei Gosma chega aos 9 minutos.`:world.t>=120?'Mandou bem! O primeiro mini-chefe chega aos 3 minutos.':'As gosmas ganharam essa. Bora de novo?';
+  const g=world.goal||goalOf(world),left=Math.max(0,g-world.kills);
+  $('oMsg').textContent=won?(team?'Vocês bateram a meta, derrotaram o Rei Gosma e venceram a Campina juntos! O mapa 2 foi liberado e chega na próxima versão.':'Você bateu a meta, derrotou o Rei Gosma e venceu a Campina! O mapa 2 foi liberado e chega na próxima versão.'):
+    world.kills>=g*.7?(left?`Chegaram ao Rei Gosma! Faltavam ${left} monstros para a meta.`:'Bateram a meta! Agora é só derrotar o Rei Gosma.'):`Faltaram ${left} monstros para a meta de ${g}. O Rei Gosma aparece com 70%.`;
   const ul=$('oPow');ul.textContent='';for(const k of Object.keys(POWERS)){if(!myPowers[k])continue;const li=document.createElement('li');li.textContent=POWERS[k].n+' '+myPowers[k];ul.append(li)}
   const guest=net&&net.kind==='guest';
   $('bAgain').textContent=net?'Voltar para a sala':'Jogar de novo';$('bAgain').hidden=guest;$('bMenu').textContent=net?'Sair da sala':'Menu';
@@ -159,7 +177,8 @@ function leaveNet(){
 const roomLink=code=>location.origin+location.pathname+'?sala='+code;
 function renderLobby(list){
   const ul=$('lList');ul.textContent='';
-  for(const p of list){const li=document.createElement('li'),b=document.createElement('span'),s=document.createElement('small');b.textContent=p.name;s.textContent=(p.host?'anfitrião':'')+(p.id===me?(p.host?' · ':'')+'você':'');li.append(b,s);ul.append(li)}
+  for(const p of list){const li=document.createElement('li'),b=document.createElement('span'),s=document.createElement('small'),cl=document.createElement('span');b.textContent=p.name;s.textContent=(p.host?'anfitrião':'')+(p.id===me?(p.host?' · ':'')+'você':'');cl.className='cl';cl.textContent=CLASSES[cleanCls(p.cls)].n;li.append(b,s,cl);ul.append(li)}
+  renderClsPick($('lCls'),save.cls,pickClass);
   const host=net&&net.kind==='host';
   $('lStart').hidden=!host;$('lStart').textContent=list.length>1?`Começar com ${list.length} jogadores`:'Começar (sozinho por enquanto)';
   if(!host){$('lMsg').className='msg ok';$('lMsg').textContent='Esperando o anfitrião começar…'}

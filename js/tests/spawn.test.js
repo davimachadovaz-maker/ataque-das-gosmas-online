@@ -1,13 +1,19 @@
 import {test,eq,ok,near} from './t.js';
-import {scale,spawnEnemy,spawning} from '../sim/spawn.js';
+import {scale,spawnEnemy,spawning,goalOf,progress,targetPop,POP} from '../sim/spawn.js';
 import {fakeWorld} from './fixtures.js';
-test('spawn: escala com jogadores', () => { const w = fakeWorld(4); w.t = 0; const s = scale(w); near(s.hp, 1 + 0.6*3); near(s.spawn, 1 + 0.35*3); near(s.boss, 1 + 0.75*3) })
-test('spawn: vida cresce com o tempo', () => { const w = fakeWorld(1); w.t = 150; near(scale(w).hp, 2) })
+test('spawn: escala com jogadores', () => { const w = fakeWorld(4); w.t = 0; const s = scale(w); near(s.hp, 1 + 0.15*3); near(s.spawn, 1 + 0.35*3); near(s.boss, 1 + 0.75*3) })
+test('spawn: vida cresce com o progresso', () => { const w = fakeWorld(1); w.kills = 2000; near(scale(w).hp, 4); w.kills = 1000; near(scale(w).hp, 2.5) })
 test('spawn: teto de 500 vira elite', () => { const w = fakeWorld(1); for (let i=0;i<500;i++) spawnEnemy(w,'gosma',100+i,100); eq(spawnEnemy(w,'gosma',100,100), null); eq(w.enemies.length, 500); ok(w.enemies.some(e=>e.elite)) })
 test('spawn: elite não vira elite de novo', () => { const w = fakeWorld(1); for (let i=0;i<500;i++) spawnEnemy(w,'gosma',100,100); for (let i=0;i<600;i++) spawnEnemy(w,'gosma',100,100); ok(w.enemies.every(e=>!e.elite || e.r < 16*1.3+0.01)) })
-test('spawn: chefão sai uma vez aos 540', () => { const w = fakeWorld(1); w.t = 539.9; spawning(w, 0.2); w.t = 540.1; spawning(w, 0.2); w.t = 540.3; spawning(w, 0.2); eq(w.enemies.filter(e=>e.type==='rei').length, 1); ok(w.events.some(e=>e.k==='boss'&&e.type==='rei')) })
-test('spawn: mini-chefes aos 180 e 360', () => { const w = fakeWorld(1); w.t = 180.05; spawning(w, 0.01); ok(w.enemies.some(e=>e.type==='gosmonaGigante')); w.t = 360.05; spawning(w, 0.01); ok(w.enemies.some(e=>e.type==='touroGigante')) })
+test('meta: chefão sai uma vez aos 70%', () => { const w = fakeWorld(1); w.marks.start=1; w.kills = 1399; spawning(w, 0.03); eq(w.enemies.filter(e=>e.type==='rei').length, 0); w.kills = 1400; spawning(w, 0.03); spawning(w, 0.03); eq(w.enemies.filter(e=>e.type==='rei').length, 1); ok(w.events.some(e=>e.k==='boss'&&e.type==='rei')) })
+test('meta: mini-chefes aos 30% e 55%', () => { const w = fakeWorld(1); w.marks.start=1; w.kills = 600; spawning(w, 0.01); ok(w.enemies.some(e=>e.type==='gosmonaGigante')); ok(!w.enemies.some(e=>e.type==='touroGigante')); w.kills = 1100; spawning(w, 0.01); ok(w.enemies.some(e=>e.type==='touroGigante')) })
+test('meta: 2000 por jogador e cai quando alguém sai', () => { const w = fakeWorld(4); eq(goalOf(w), 8000); w.players[3].connected = false; eq(goalOf(w), 6000); eq(goalOf(fakeWorld(1)), 2000) })
+test('meta: progresso vai de 0 a 1', () => { const w = fakeWorld(1); eq(progress(w), 0); w.kills = 1000; near(progress(w), .5); w.kills = 9999; eq(progress(w), 1) })
+test('meta: população alvo cresce com progresso e jogadores', () => { const w = fakeWorld(1); eq(targetPop(w), 30); w.kills = 2000; eq(targetPop(w), 160); const w2 = fakeWorld(2); w2.kills = 4000; eq(targetPop(w2), 320); const w4 = fakeWorld(4); w4.kills = 8000; eq(targetPop(w4), 500) })
+test('meta: monstros mortos são repostos', () => { const w = fakeWorld(1); w.marks.start=1; for (let i=0;i<5;i++) spawning(w, 1/30); eq(w.enemies.length, 30); w.enemies.length = 10; spawning(w, 1/30); eq(w.enemies.length, 30) })
+test('meta: no máximo 20 novos por passo', () => { const w = fakeWorld(4); w.marks.start=1; w.kills = 8000; spawning(w, 1/30); const n = w.enemies.filter(e=>!['gosmonaGigante','touroGigante','rei','ouro'].includes(e.type)).length; ok(n <= 20, 'veio '+n) })
+test('meta: avisa uma vez quando bate a meta', () => { const w = fakeWorld(1); w.marks.start=1; w.kills = 2000; spawning(w, .01); spawning(w, .01); eq(w.events.filter(e=>e.k==='toast'&&e.t==='Meta batida!').length, 1) })
 test('spawn: chefe ignora o teto', () => { const w = fakeWorld(1); for (let i=0;i<500;i++) spawnEnemy(w,'gosma',100,100); ok(spawnEnemy(w,'rei',200,200)) })
 test('spawn: nasce dentro do mapa', () => { const w = fakeWorld(1); w.players[0].x = 10; w.players[0].y = 10; for (let i=0;i<50;i++){ const e = spawnEnemy(w,'gosma'); ok(e.x>=0&&e.y>=0&&e.x<=4800&&e.y<=4800) } })
-test('spawn: no máximo 20 comuns por passo', () => { const w = fakeWorld(1); w.marks.start = 1; w.t = 400; spawning(w, 5); ok(w.enemies.filter(e=>!['gosmonaGigante','touroGigante','ouro'].includes(e.type)).length <= 20) })
 test('spawn: primeira leva de 6 gosmas perto no começo', () => { const w = fakeWorld(1); spawning(w, 0.01); ok(w.enemies.filter(e=>e.type==='gosma').length >= 6) })
+test('meta: reposição não cria elite quando o mapa está cheio', () => { const old = POP.base; POP.base = 900; try { const w = fakeWorld(4); w.marks.start=1; w.kills = 8000; for (let i=0;i<60;i++) spawning(w, 1/30); ok(w.enemies.length <= 500); eq(w.enemies.filter(e=>e.elite).length, 0) } finally { POP.base = old } })

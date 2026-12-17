@@ -1,6 +1,7 @@
 import {ENEMIES} from '../data/enemies.js';
 import {CLASSES} from '../data/classes.js';
-import {fmtTime,clamp} from '../core/math.js';
+import {clamp} from '../core/math.js';
+import {goalOf} from '../sim/spawn.js';
 const $=id=>document.getElementById(id);
 export function createHud(){
   const cache={};
@@ -9,7 +10,7 @@ export function createHud(){
   return {update(w,meId){
     const p=w.players.find(q=>q.id===meId)||w.players[0];
     Wd('hpf',p.hp/p.max);T('hpt',Math.ceil(p.hp)+'/'+p.max);Wd('xpf',w.xp/w.next);T('lv','Nv '+w.lvl);
-    T('time',fmtTime(w.t)+' / '+fmtTime(w.map.len));T('kills',w.kills+(w.kills===1?' monstro':' monstros'));
+    const g=w.goal||goalOf(w);T('time',Math.min(w.kills,g)+' / '+g);Wd('goalf',w.kills/g);T('kills',w.kills>=g?'Meta batida!':w.kills>=g*.7?'O chefão chegou!':'mortes · chefão em 70%');
     let b=null;for(const e of w.enemies){const E=ENEMIES[e.type];if(!e.dead&&(E.boss||E.mini)){if(!b||E.boss)b=e}}
     const bh=!b;if(cache.boss!==bh){cache.boss=bh;$('boss').hidden=bh}
     if(b){Wd('bossf',b.hp/b.max);T('bossn',ENEMIES[b.type].n+(ENEMIES[b.type].boss?' · fase '+b.phase:''))}

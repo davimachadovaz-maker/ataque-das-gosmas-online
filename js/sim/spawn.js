@@ -3,10 +3,17 @@ import {clamp,rand,d2} from '../core/math.js';
 export const MAX_ENEMIES=500,RING=680;
 const alive=w=>w.players.filter(p=>p.connected!==false&&!p.down);
 const count=w=>Math.max(1,w.players.filter(p=>p.connected!==false).length);
+// Meta de mortes: 2000 por jogador conectado. O progresso (0 a 1) comanda tudo que nasce.
+export const goalOf=w=>w.map.goal*count(w);
+export const progress=w=>Math.min(1,w.kills/goalOf(w));
 export function scale(w){
   const n=count(w),m=w.map.mult;
-  return {hp:m.hp*(1+w.t/150)*(1+.6*(n-1)),spawn:m.spawn*(1+.35*(n-1)),boss:m.hp*(1+.75*(n-1))};
+  return {hp:m.hp*(1+POP.hp*progress(w))*(1+POP.hpPer*(n-1)),spawn:m.spawn*(1+.35*(n-1)),boss:m.hp*(1+.75*(n-1))};
 }
+// população alvo de monstros comuns vivos (ajuste de ritmo)
+export const POP={base:30,slope:130,per:1,hp:3,hpPer:.15};
+export const targetPop=w=>Math.min(MAX_ENEMIES,Math.round((POP.base+POP.slope*progress(w))*(1+POP.per*(count(w)-1))*w.map.mult.spawn));
+const common=T=>!T.boss&&!T.mini&&T.k!=='gold';
 function makeElite(w,x,y){
   let best=null,bd=Infinity;
   for(const e of w.enemies){if(e.dead||e.elite)continue;const T=ENEMIES[e.type];if(T.boss||T.mini||T.k==='gold')continue;const q=d2(x,y,e.x,e.y);if(q<bd){bd=q;best=e}}
@@ -26,17 +33,18 @@ export function spawnEnemy(w,type,x,y){
   if(!w.seen[type]){w.seen[type]=1;w.events.push({k:'intro',type})}
   return e;
 }
-function typeAt(w){const t=w.t;let tot=0;for(const q of w.map.pool)if(t>=q[1])tot+=q[2];let r=Math.random()*tot;for(const q of w.map.pool)if(t>=q[1]){r-=q[2];if(r<=0)return q[0]}return w.map.pool[0][0]}
+function typeAt(w){const t=progress(w);let tot=0;for(const q of w.map.pool)if(t>=q[1])tot+=q[2];let r=Math.random()*tot;for(const q of w.map.pool)if(t>=q[1]){r-=q[2];if(r<=0)return q[0]}return w.map.pool[0][0]}
 export function spawning(w,dt){
-  const sc=scale(w);
   if(!w.marks.start){w.marks.start=1;for(const p of alive(w))for(let i=0;i<6;i++){const a=i*1.047+Math.random()*.5;spawnEnemy(w,'gosma',p.x+Math.cos(a)*430,p.y+Math.sin(a)*430)}}
-  w.spawnAcc+=(1+w.t*.03)*sc.spawn*dt;
-  let made=0;
-  while(w.spawnAcc>=1&&made<20){w.spawnAcc--;made++;spawnEnemy(w,typeAt(w))}
-  if(w.spawnAcc>1)w.spawnAcc=1;
-  for(const [at,type] of w.map.minis){const k='m'+at;if(w.t>=at&&!w.marks[k]){w.marks[k]=1;spawnEnemy(w,type);w.events.push({k:'boss',type})}}
+  // reposição: quando monstros morrem, nascem outros até a população alvo
+  let live=0;for(const e of w.enemies)if(!e.dead&&common(ENEMIES[e.type]))live++;
+  const want=Math.min(20,targetPop(w)-live,MAX_ENEMIES-w.enemies.length);
+  for(let i=0;i<want;i++)spawnEnemy(w,typeAt(w));
+  const pr=progress(w);
+  for(const [at,type] of w.map.minis){const k='m'+at;if(pr>=at&&!w.marks[k]){w.marks[k]=1;spawnEnemy(w,type);w.events.push({k:'boss',type})}}
   const [bt,btype]=w.map.boss;
-  if(w.t>=bt&&!w.marks.boss){w.marks.boss=1;spawnEnemy(w,btype);w.events.push({k:'boss',type:btype})}
+  if(pr>=bt&&!w.marks.boss){w.marks.boss=1;spawnEnemy(w,btype);w.events.push({k:'boss',type:btype})}
+  if(pr>=1&&!w.marks.goal){w.marks.goal=1;w.events.push({k:'toast',t:'Meta batida!',sub:w.bossDown?'Vitória!':'Agora derrotem o Rei Gosma!'})}
   if(w.t>=w.nextGold){
     const luck=Math.max(0,...w.players.map(p=>p.powers.sorte||0));
     w.nextGold=w.t+rand(w.map.gold[0],w.map.gold[1])*(1-.15*luck);
