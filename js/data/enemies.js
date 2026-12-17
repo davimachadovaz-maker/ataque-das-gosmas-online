@@ -26,16 +26,16 @@ export const ENEMIES={
   mumiaGigante:{r:46,hp:1100,spd:46,dmg:18,xp:15,col:'#e8dcb8',k:'mummy',look:'mummy',summon:['mumia',2,6],mini:1,heavy:1,bar:1,n:'Múmia Gigante'},
   // Caverna de Gelo
   pinguim:{r:15,hp:26,spd:118,dmg:6,xp:2,col:'#2d3550',k:'bomb',boomCol:'#9fe8ff',chill:1,look:'peng',n:'Pinguim-Bomba'},
-  yeti:{r:28,hp:120,spd:50,dmg:14,xp:4,col:'#f4f8ff',k:'throw',heavy:1,bar:1,look:'yeti',n:'Yeti'},
+  yeti:{r:28,hp:70,spd:50,dmg:14,xp:4,col:'#f4f8ff',k:'throw',heavy:1,bar:1,look:'yeti',n:'Yeti'},
   gelada:{r:17,hp:34,spd:78,dmg:7,xp:2,col:'#8fd8ff',k:'chill',look:'ice',n:'Gosma de Gelo'},
   pinguimGigante:{r:40,hp:950,spd:70,dmg:18,xp:15,col:'#2d3550',k:'charge',dash:760,look:'peng',summon:['pinguim',3,7],mini:1,heavy:1,bar:1,n:'Pinguim Imperador'},
   yetiGigante:{r:52,hp:1200,spd:44,dmg:20,xp:15,col:'#f4f8ff',k:'throw',look:'yeti',mini:1,heavy:1,bar:1,n:'Yeti Gigante'},
   // Vulcão
   diabinho:{r:13,hp:30,spd:120,dmg:7,xp:2,col:'#e8343c',k:'spit',bcol:'#ff7a3d',look:'devil',n:'Diabinho'},
   lava:{r:19,hp:55,spd:66,dmg:9,xp:3,col:'#ff6a1f',k:'lava',look:'lava',bar:1,n:'Gosma de Lava'},
-  golem:{r:30,hp:200,spd:42,dmg:16,xp:5,col:'#7a7280',k:'slam',heavy:1,bar:1,look:'golem',n:'Golem de Pedra'},
+  golem:{r:30,hp:90,spd:42,dmg:16,xp:5,col:'#7a7280',k:'slam',heavy:1,bar:1,look:'golem',n:'Golem de Pedra'},
   lavaGigante:{r:46,hp:1200,spd:52,dmg:20,xp:15,col:'#ff6a1f',k:'lava',puddleR:90,look:'lava',summon:['lava',2,7],mini:1,heavy:1,bar:1,n:'Gosmona de Lava'},
-  golemGigante:{r:56,hp:1600,spd:38,dmg:24,xp:15,col:'#7a7280',k:'slam',slamR:190,look:'golem',mini:1,heavy:1,bar:1,n:'Golem Gigante'},
+  golemGigante:{r:56,hp:1150,spd:38,dmg:24,xp:15,col:'#7a7280',k:'slam',slamR:190,look:'golem',mini:1,heavy:1,bar:1,n:'Golem Gigante'},
   // chefões com fases (motor em sim/bosses.js)
   rainha:{r:58,hp:3200,spd:70,dash:820,dmg:20,xp:40,col:'#6a55a8',boss:1,heavy:1,k:'phased',look:'bat',crown:1,n:'Rainha Morcego',phases:[
     {hp:1,spd:1,atk:[['ring',2.6,{n:12,spd:180,col:'#c9a6ff'}],['summon',7,{type:'morcego',n:5}]]},
@@ -48,7 +48,7 @@ export const ENEMIES={
     {hp:1,spd:1,atk:[['cone',1.8,{n:9,spread:.7,spd:250,col:'#9fe8ff',chill:1}],['summon',8,{type:'gelada',n:4}]]},
     {hp:.66,spd:1.15,atk:[['meteors',5,{n:5,r:110,t:1.1,chill:1}],['ring',2.4,{n:18,spd:200,col:'#9fe8ff'}],['summon',8,{type:'pinguim',n:4}]]},
     {hp:.33,spd:1.45,atk:[['dive',3,{dash:860}],['cone',1.4,{n:11,spread:.9,spd:270,col:'#9fe8ff',chill:1}],['meteors',5,{n:6,r:110,t:1,chill:1}],['summon',8,{type:'yeti',n:2}]]}]},
-  reiVulcao:{r:68,hp:7000,spd:50,dmg:26,xp:40,col:'#ff4a1c',boss:1,heavy:1,k:'phased',look:'lava',crown:1,n:'Rei Vulcão',phases:[
+  reiVulcao:{r:68,hp:4800,spd:50,dmg:26,xp:40,col:'#ff4a1c',boss:1,heavy:1,k:'phased',look:'lava',crown:1,n:'Rei Vulcão',phases:[
     {hp:1,spd:1,atk:[['ring',2.4,{n:14,spd:190,col:'#ff7a3d'}],['summon',8,{type:'diabinho',n:4}]]},
     {hp:.75,spd:1.1,atk:[['meteors',4,{n:6,r:120,t:1.1}],['cone',2,{n:7,spread:.8,spd:240,col:'#ff7a3d'}],['summon',8,{type:'lava',n:3}]]},
     {hp:.5,spd:1.2,atk:[['trail',.5,{r:60,t:5}],['slam',3.5,{r:170,t:.9}],['ring',2.2,{n:18,spd:210,col:'#ff7a3d'}],['summon',9,{type:'golem',n:2}]]},
