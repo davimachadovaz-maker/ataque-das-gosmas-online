@@ -23,7 +23,7 @@ function shots(w,dt){
     s.px=s.x;s.py=s.y;
     for(let k=0;k<2&&!s.dead;k++){s.x+=s.vx*dt/2;s.y+=s.vy*dt/2;
       G.query(s.x,s.y,s.r+40,near);
-      for(const e of near){if(e.dead||e.hide||s.hit.includes(e.id))continue;const rr=e.r+s.r;if(d2(s.x,s.y,e.x,e.y)<rr*rr){hit(w,e,s.dmg,s.vx*.012,s.vy*.012);s.hit.push(e.id);if(s.kind==='ice'){s.dead=true;s.onHit&&s.onHit(w,s);break}if(s.pierce<=0){s.dead=true;break}s.pierce--}}}
+      for(const e of near){if(e.dead||e.hide||s.hit.includes(e.id))continue;const rr=e.r+s.r;if(d2(s.x,s.y,e.x,e.y)<rr*rr){if(s.kind==='ice'){s.dead=true;s.onHit&&s.onHit(w,s);break}hit(w,e,s.dmg,s.vx*.012,s.vy*.012);s.hit.push(e.id);if(s.pierce<=0){s.dead=true;break}s.pierce--}}}
   }
   for(const b of w.ebullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0){b.dead=true;continue}const rr=(b.r||9)+17;
     for(const p of w.players){if(p.down||p.inv>0||!p.connected)continue;if(d2(b.x,b.y,p.x,p.y-20)<rr*rr){b.dead=true;hurtPlayer(w,p,b.dmg);break}}}
